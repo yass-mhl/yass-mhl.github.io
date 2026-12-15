@@ -96,14 +96,22 @@ Les pages de tags, le flux RSS (`/rss.xml`, `/en/rss.xml`) et le sitemap sont g�
 
 ## Démos
 
-Chaque page d'expérience affiche aujourd'hui un emplacement « démo en préparation » selon le champ `demo`. Le site **ne compile jamais les projets** : chaque dépôt produit ses fichiers, qu'on copie dans `public/demos/<slug>/`. Il reste ensuite à brancher le lecteur dans `src/components/DemoSlot.astro`.
+`src/components/DemoSlot.astro` choisit quoi afficher selon le champ `demo`. Si la démo n'est pas encore prête, la page affiche une simple mention « démo interactive à venir ». Le site **ne compile jamais les projets** : chaque démo s'appuie soit sur du code de la page, soit sur des fichiers déposés dans `public/demos/<slug>/`.
 
-| `demo`    | Projet             | Fichiers attendus dans `public/demos/<slug>/`                                                                                                                                                                                                                                               |
-| --------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `wasm`    | B                  | `b.js` + `b.wasm`, compilés avec Emscripten (`-sMODULARIZE -sINVOKE_RUN=0 -sEXIT_RUNTIME=0 -sFORCE_FILESYSTEM`). Entrée/sortie par le système de fichiers mémoire (`in.b` → `out.s`). Créer une instance neuve à chaque compilation, car les globales du parser ne sont pas remises à zéro. |
-| `quine`   | dr-quine           | `quines.json` : `[{ "name", "lang", "source", "output" }]`, avec une sortie réelle vérifiée par `diff` dans la CI du dépôt dr-quine.                                                                                                                                                        |
-| `cast`    | Taskmaster, réseau | Sessions `*.cast` (format asciicast v2) enregistrées avec `asciinema rec`. Pour `ft_nmap`, enregistrer uniquement contre une machine qu'on a le droit de scanner (sa VM, ou `scanme.nmap.org`).                                                                                             |
-| `browser` | ft_otp, Arachnida  | Rien à copier : la démo est écrite en JS/TS dans `src/demos/<slug>.ts` et tourne dans la page.                                                                                                                                                                                              |
+**En ligne aujourd'hui**
+
+| Projet    | Type      | Comment ça marche                                                                                                                                                                   |
+| --------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ft_otp    | `browser` | `src/demos/totp.ts` : TOTP avec Web Crypto, chaque étape affichée. Vérifié avec les vecteurs de test de la RFC 6238.                                                                |
+| Arachnida | `browser` | `src/demos/exif.ts` : lecteur EXIF pour JPEG, tout se passe dans le navigateur. Photo d'exemple générée par `node scripts/exif-sample.mjs` (métadonnées fictives, GPS de 42 Paris). |
+| minishell | `cast`    | `public/demos/minishell/session.cast` : vraie session enregistrée, rejouée par `src/demos/cast.ts`.                                                                                 |
+
+**Ajouter une démo**
+
+- **Session terminal (`cast`)** : enregistrer la session (`asciinema rec session.cast`) et déposer le fichier dans `public/demos/<slug>/session.cast`. Elle est détectée automatiquement. Le lecteur gère le texte, les retours à la ligne et l'effacement de ligne, mais ignore les couleurs. Pour `ft_nmap`, n'enregistrer que des scans de machines qu'on a le droit de scanner (sa VM, ou `scanme.nmap.org`).
+- **Démo dans la page (`browser`)** : écrire la logique dans `src/demos/`, le composant dans `src/components/demos/`, puis l'ajouter à `BROWSER_DEMOS` dans `DemoSlot.astro`.
+- **Compilateur B (`wasm`)** : pas encore de lecteur. Prévoir `b.js` + `b.wasm` compilés avec Emscripten (`-sMODULARIZE -sINVOKE_RUN=0 -sEXIT_RUNTIME=0 -sFORCE_FILESYSTEM`), entrée et sortie par le système de fichiers mémoire (`in.b` → `out.s`), et une instance neuve à chaque compilation, car les globales du parser ne sont pas remises à zéro.
+- **Quines (`quine`)** : pas encore de lecteur. Prévoir `quines.json` : `[{ "name", "lang", "source", "output" }]`, avec une sortie réelle vérifiée par `diff` dans la CI du dépôt.
 
 ## Déploiement (GitHub Pages)
 

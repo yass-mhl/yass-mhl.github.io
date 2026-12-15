@@ -1,0 +1,125 @@
+---
+/** Lecteur de session terminal enregistrée (public/demos/<slug>/session.cast). */
+import { demoStrings } from '../../demos/strings';
+import { asset, type Lang } from '../../lib/i18n';
+
+interface Props {
+  slug: string;
+  lang: Lang;
+}
+const { slug, lang } = Astro.props;
+const s = demoStrings(lang);
+---
+
+<figure
+  class="term cast"
+  data-cast={asset(`demos/${slug}/session.cast`)}
+  data-play={s.castPlay}
+  data-pause={s.castPause}
+>
+  <figcaption class="term-bar">
+    <span class="term-dots" aria-hidden="true">
+      <i></i>
+      <i></i>
+      <i></i>
+    </span>
+    <span>{slug}</span>
+    <span class="cast-controls">
+      <button type="button" data-cast-toggle>
+        {s.castPause}
+      </button>
+      <button type="button" data-cast-restart>
+        {s.castRestart}
+      </button>
+    </span>
+  </figcaption>
+  <pre class="term-body cast-screen" data-cast-screen aria-live="off"></pre>
+  <div class="cast-progress" aria-hidden="true">
+    <span data-cast-progress></span>
+  </div>
+</figure>
+<p class="demo-note">{s.castNote}</p>
+
+<script>
+  import { parseCast, Screen, type Cast } from '../../demos/cast';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-cast]')) {
+    const screenEl = root.querySelector<HTMLElement>('[data-cast-screen]')!;
+    const toggle = root.querySelector<HTMLButtonElement>('[data-cast-toggle]')!;
+    const bar = root.querySelector<HTMLElement>('[data-cast-progress]')!;
+    let cast: Cast | null = null;
+    let screen = new Screen();
+    let index = 0;
+    let elapsed = 0; // secondes de lecture déjà écoulées
+    let startedAt = 0;
+    let timer = 0;
+    let playing = false;
+
+    const duration = () => cast!.events.at(-1)![0];
+    const paint = () => {
+      screenEl.textContent = screen.text();
+      screenEl.scrollTop = screenEl.scrollHeight;
+      bar.style.width = `${Math.min(100, (elapsed / duration()) * 100)}%`;
+    };
+
+    function tick() {
+      elapsed = (performance.now() - startedAt) / 1000;
+      while (index < cast!.events.length && cast!.events[index]![0] <= elapsed) {
+        screen.write(cast!.events[index]![1]);
+        index++;
+      }
+      paint();
+      if (index >= cast!.events.length) return stop();
+      timer = window.setTimeout(tick, 30);
+    }
+    function play() {
+      if (index >= cast!.events.length) reset();
+      playing = true;
+      startedAt = performance.now() - elapsed * 1000;
+      toggle.textContent = root.dataset.pause!;
+      tick();
+    }
+    function stop() {
+      playing = false;
+      clearTimeout(timer);
+      toggle.textContent = root.dataset.play!;
+    }
+    function reset() {
+      screen = new Screen();
+      index = 0;
+      elapsed = 0;
+    }
+    /** Sans animation : affiche directement la session complète. */
+    function showAll() {
+      reset();
+      cast!.events.forEach(([, d]) => screen.write(d));
+      index = cast!.events.length;
+      elapsed = duration();
+      paint();
+      stop();
+    }
+
+    toggle.addEventListener('click', () => (playing ? stop() : play()));
+    root.querySelector('[data-cast-restart]')!.addEventListener('click', () => {
+      stop();
+      reset();
+      play();
+    });
+
+    fetch(root.dataset.cast!)
+      .then((r) => r.text())
+      .then((text) => {
+        cast = parseCast(text);
+        screenEl.style.height = `${cast.height * 1.6}em`;
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return showAll();
+        stop();
+        // Lecture automatique la première fois que le lecteur devient visible.
+        new IntersectionObserver((entries, obs) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            obs.disconnect();
+            play();
+          }
+        }).observe(root);
+      });
+  }
+</script>

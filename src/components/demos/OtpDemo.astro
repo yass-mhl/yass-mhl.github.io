@@ -1,0 +1,131 @@
+---
+/** Démo ft_otp : un code TOTP calculé en direct, avec chaque étape intermédiaire. */
+import { demoStrings } from '../../demos/strings';
+import type { Lang } from '../../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+const s = demoStrings(Astro.props.lang);
+---
+
+<section class="demo-box otp" data-otp data-invalid={s.otpInvalid}>
+  <label class="field">
+    <span>{s.otpKey}</span>
+    <div class="field-row">
+      <input
+        type="text"
+        spellcheck="false"
+        autocomplete="off"
+        maxlength="64"
+        data-otp-key
+        aria-describedby="otp-error"
+      />
+      <button type="button" class="btn btn-sm" data-otp-new>
+        {s.otpNewKey}
+      </button>
+    </div>
+    <small id="otp-error" class="error" data-otp-error></small>
+  </label>
+
+  <div class="otp-main">
+    <div>
+      <p class="demo-label">{s.otpCurrent}</p>
+      <p class="otp-code" data-otp-code aria-live="polite">
+        ––– –––
+      </p>
+    </div>
+    <div class="otp-timer">
+      <svg viewBox="0 0 36 36" aria-hidden="true">
+        <circle cx="18" cy="18" r="16" class="ring-bg"></circle>
+        <circle cx="18" cy="18" r="16" class="ring" pathLength="100" data-otp-ring></circle>
+      </svg>
+      <p>
+        <span class="dim">{s.otpRenew}</span> <strong data-otp-seconds>–</strong> s
+      </p>
+    </div>
+  </div>
+
+  <p class="demo-label">{s.otpSteps}</p>
+  <dl class="steps">
+    <div>
+      <dt>1 · {s.otpStepCounter}</dt>
+      <dd data-step="counter"></dd>
+    </div>
+    <div>
+      <dt>2 · {s.otpStepHmac}</dt>
+      <dd data-step="hmac"></dd>
+    </div>
+    <div>
+      <dt>3 · {s.otpStepOffset}</dt>
+      <dd data-step="offset"></dd>
+    </div>
+    <div>
+      <dt>4 · {s.otpStepSlice}</dt>
+      <dd data-step="slice"></dd>
+    </div>
+    <div>
+      <dt>5 · {s.otpStepCode}</dt>
+      <dd data-step="code"></dd>
+    </div>
+  </dl>
+  <p class="demo-note">{s.otpNote}</p>
+</section>
+
+<script>
+  import { bytesToHex, hexToBytes, PERIOD, randomKeyHex, totp } from '../../demos/totp';
+
+  const root = document.querySelector<HTMLElement>('[data-otp]');
+  if (root) {
+    const $ = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+    const input = $<HTMLInputElement>('[data-otp-key]');
+    const error = $('[data-otp-error]');
+    const codeEl = $('[data-otp-code]');
+    const secondsEl = $('[data-otp-seconds]');
+    const ring = $<HTMLElement>('[data-otp-ring]');
+    const step = (name: string) => $(`[data-step="${name}"]`);
+    const fmt = (n: number) => n.toLocaleString('fr-FR').replace(/ | /g, ' ');
+
+    input.value = randomKeyHex();
+
+    async function render() {
+      const key = hexToBytes(input.value);
+      if (!key || key.length !== 32) {
+        error.textContent = root!.dataset.invalid ?? '';
+        input.setAttribute('aria-invalid', 'true');
+        return;
+      }
+      error.textContent = '';
+      input.removeAttribute('aria-invalid');
+
+      const r = await totp(key);
+      const code = String(r.code).padStart(6, '0');
+      codeEl.textContent = `${code.slice(0, 3)} ${code.slice(3)}`;
+      secondsEl.textContent = String(r.secondsLeft);
+      ring.style.strokeDashoffset = String(100 - (r.secondsLeft / PERIOD) * 100);
+
+      step('counter').textContent =
+        `⌊ t / 30 ⌋ = ${fmt(r.counter)} → 0x${bytesToHex(r.counterBytes)}`;
+      // HMAC : on surligne le dernier demi-octet (l'offset) et les 4 octets lus.
+      const hex = bytesToHex(r.hmac).match(/../g)!;
+      step('hmac').innerHTML = hex
+        .map((b, i) => {
+          const picked = i >= r.offset && i < r.offset + 4;
+          if (i === hex.length - 1) return `${b[0]}<mark class="nib">${b[1]}</mark>`;
+          return picked ? `<mark>${b}</mark>` : b;
+        })
+        .join(' ');
+      step('offset').textContent = `0x${hex[hex.length - 1]![1]} → ${r.offset}`;
+      step('slice').textContent = `0x${bytesToHex(r.slice)} & 0x7fffffff = ${fmt(r.truncated)}`;
+      step('code').textContent = `${fmt(r.truncated)} mod 1 000 000 = ${code}`;
+    }
+
+    $('[data-otp-new]').addEventListener('click', () => {
+      input.value = randomKeyHex();
+      render();
+    });
+    input.addEventListener('input', render);
+    render();
+    setInterval(render, 1000);
+  }
+</script>

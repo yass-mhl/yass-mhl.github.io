@@ -1,0 +1,159 @@
+---
+/** Démo Arachnida : lire les métadonnées EXIF d'une photo, localement, puis les retirer. */
+import { demoStrings } from '../../demos/strings';
+import { asset, type Lang } from '../../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+const s = demoStrings(Astro.props.lang);
+const labels = {
+  camera: s.exifGroupCamera,
+  shot: s.exifGroupShot,
+  gps: s.exifGroupGps,
+  other: s.exifGroupOther,
+  found: s.exifFound,
+  none: s.exifNone,
+  notJpeg: s.exifNotJpeg,
+  map: s.exifMap,
+  cleaned: s.exifCleaned,
+};
+---
+
+<section class="demo-box exif" data-exif data-labels={JSON.stringify(labels)}>
+  <label class="dropzone" data-exif-drop>
+    <input type="file" accept="image/jpeg" class="visually-hidden" data-exif-file />
+    <span>
+      {s.exifDrop} <u>{s.exifChoose}</u>
+    </span>
+    <small class="dim">{s.exifPrivate}</small>
+  </label>
+  <div class="exif-actions">
+    <button
+      type="button"
+      class="btn btn-sm"
+      data-exif-sample={asset('demos/arachnida/exemple.jpg')}
+    >
+      {s.exifSample}
+    </button>
+  </div>
+
+  <div class="exif-result" data-exif-result hidden>
+    <div class="exif-head">
+      <img alt="" data-exif-preview />
+      <div>
+        <p class="exif-name" data-exif-name></p>
+        <p class="exif-count" data-exif-count aria-live="polite"></p>
+        <button type="button" class="btn btn-sm" data-exif-clean>
+          {s.exifClean}
+        </button>
+        <p class="exif-cleaned" data-exif-cleaned></p>
+      </div>
+    </div>
+    <div class="exif-groups" data-exif-groups></div>
+  </div>
+</section>
+
+<script>
+  import { isJpeg, readExif, stripMetadata, type ExifField } from '../../demos/exif';
+
+  const root = document.querySelector<HTMLElement>('[data-exif]');
+  if (root) {
+    const L = JSON.parse(root.dataset.labels!) as Record<string, string>;
+    const $ = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+    const result = $('[data-exif-result]');
+    const groups = $('[data-exif-groups]');
+    const count = $('[data-exif-count]');
+    const cleaned = $('[data-exif-cleaned]');
+    const preview = $<HTMLImageElement>('[data-exif-preview]');
+    let current: Blob | null = null;
+    let urls: string[] = [];
+
+    // Construit le DOM avec textContent : les valeurs EXIF viennent du fichier, jamais de innerHTML.
+    function el<K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, cls?: string) {
+      const node = document.createElement(tag);
+      if (text) node.textContent = text;
+      if (cls) node.className = cls;
+      return node;
+    }
+
+    function show(fields: ExifField[], gps?: { lat: number; lon: number }) {
+      groups.replaceChildren();
+      count.textContent = fields.length ? `${fields.length} ${L.found}` : L.none;
+      count.classList.toggle('alert', fields.length > 0);
+      for (const group of ['camera', 'shot', 'gps', 'other'] as const) {
+        const list = fields.filter((f) => f.group === group);
+        if (!list.length) continue;
+        const box = el('div', undefined, `exif-group exif-${group}`);
+        box.append(el('h4', L[group]));
+        const dl = el('dl');
+        for (const f of list) dl.append(el('dt', f.label), el('dd', f.value));
+        box.append(dl);
+        if (group === 'gps' && gps) {
+          const a = el('a', `${L.map} ↗`);
+          const [lat, lon] = [gps.lat.toFixed(5), gps.lon.toFixed(5)];
+          a.href = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=16/${lat}/${lon}`;
+          a.rel = 'noopener';
+          a.target = '_blank';
+          box.append(a);
+        }
+        groups.append(box);
+      }
+    }
+
+    async function load(blob: Blob, name: string) {
+      urls.forEach(URL.revokeObjectURL);
+      urls = [];
+      const buf = await blob.arrayBuffer();
+      result.hidden = false;
+      $('[data-exif-name]').textContent = name;
+      cleaned.replaceChildren();
+      if (!isJpeg(buf)) {
+        current = null;
+        preview.removeAttribute('src');
+        groups.replaceChildren();
+        count.textContent = L.notJpeg;
+        return;
+      }
+      current = blob;
+      const url = URL.createObjectURL(blob);
+      urls.push(url);
+      preview.src = url;
+      const { fields, gps } = readExif(buf);
+      show(fields, gps);
+    }
+
+    $<HTMLInputElement>('[data-exif-file]').addEventListener('change', (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (file) load(file, file.name);
+    });
+    const drop = $('[data-exif-drop]');
+    drop.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      drop.classList.add('over');
+    });
+    drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+    drop.addEventListener('drop', (e) => {
+      e.preventDefault();
+      drop.classList.remove('over');
+      const file = e.dataTransfer?.files[0];
+      if (file) load(file, file.name);
+    });
+    $('[data-exif-sample]').addEventListener('click', async (e) => {
+      const src = (e.currentTarget as HTMLElement).dataset.exifSample!;
+      load(await (await fetch(src)).blob(), 'exemple.jpg');
+    });
+    $('[data-exif-clean]').addEventListener('click', async () => {
+      if (!current) return;
+      const clean = await stripMetadata(current);
+      const left = readExif(await clean.arrayBuffer()).fields.length;
+      const url = URL.createObjectURL(clean);
+      urls.push(url);
+      const a = el('a', `${L.cleaned} ↓`);
+      a.href = url;
+      a.download = 'photo-nettoyee.jpg';
+      cleaned.replaceChildren(a);
+      cleaned.dataset.left = String(left);
+    });
+  }
+</script>

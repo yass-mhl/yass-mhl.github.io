@@ -1,15 +1,18 @@
 ---
 /**
- * Emplacement de démo d'une expérience.
+ * Emplacement de démo d'une expérience : affiche la démo si elle existe,
+ * sinon une mention « démo interactive à venir ».
  *
- * v1 : une simple mention « démo interactive à venir » avec le type de démo prévu.
- * v2 : remplacer ce composant, selon `kind`, par la démo réelle,
- * qui chargera ses fichiers depuis public/demos/<slug>/ (formats décrits dans le README) :
- *   - wasm  → éditeur B + assembleur généré (b.js + b.wasm)
- *   - quine → miroir source / sortie (quines.json)
- *   - cast  → lecteur de session terminal (*.cast, format asciicast v2)
- *   - browser → démo écrite en JS/TS dans src/demos/<slug>.ts
+ * Une démo est considérée comme prête quand :
+ *   - browser → un composant est déclaré dans BROWSER_DEMOS ci-dessous ;
+ *   - cast    → public/demos/<slug>/session.cast existe (asciicast v2) ;
+ *   - wasm / quine → pas encore de lecteur (voir le README).
  */
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import OtpDemo from './demos/OtpDemo.astro';
+import ExifDemo from './demos/ExifDemo.astro';
+import CastPlayer from './demos/CastPlayer.astro';
 import { t, type Lang } from '../lib/i18n';
 import type { Experiment } from '../lib/content';
 
@@ -20,6 +23,16 @@ interface Props {
 }
 const { kind, slug, lang } = Astro.props;
 const ui = t(lang);
+
+/** Démos écrites en JS dans la page, par slug d'expérience. */
+const BROWSER_DEMOS: Record<string, typeof OtpDemo> = {
+  'ft-otp': OtpDemo,
+  arachnida: ExifDemo,
+};
+
+const BrowserDemo = kind === 'browser' ? BROWSER_DEMOS[slug] : undefined;
+const hasCast =
+  kind === 'cast' && existsSync(join(process.cwd(), 'public/demos', slug, 'session.cast'));
 const pitch = {
   wasm: ui.demoWasm,
   quine: ui.demoQuine,
@@ -28,11 +41,23 @@ const pitch = {
 }[kind];
 ---
 
-<aside class="demo-soon" data-demo={kind} data-slug={slug}>
-  <span class="led led-wip">
-    <span class="led-dot" aria-hidden="true"></span>
-  </span>
-  <p>
-    <strong>{ui.demoSoon}</strong> · <span class="dim">{pitch}</span>
-  </p>
-</aside>
+{BrowserDemo ? (
+  <div class="demo-live">
+    <p class="eyebrow">demo://{slug}</p>
+    <BrowserDemo lang={lang} />
+  </div>
+) : hasCast ? (
+  <div class="demo-live">
+    <p class="eyebrow">demo://{slug}</p>
+    <CastPlayer slug={slug} lang={lang} />
+  </div>
+) : (
+  <aside class="demo-soon" data-demo={kind}>
+    <span class="led led-wip">
+      <span class="led-dot" aria-hidden="true" />
+    </span>
+    <p>
+      <strong>{ui.demoSoon}</strong> · <span class="dim">{pitch}</span>
+    </p>
+  </aside>
+)}
