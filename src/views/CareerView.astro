@@ -1,0 +1,84 @@
+---
+/** Page Parcours : timeline animée de l'expérience et de la formation. */
+import Base from '../layouts/Base.astro';
+import { href, t, type Lang } from '../lib/i18n';
+import { allAlternates } from '../lib/content';
+import { CAREER } from '../lib/career';
+import { SITE } from '../site.config';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const ui = t(lang);
+const { experience, education } = CAREER[lang];
+const alternates = allAlternates('parcours');
+---
+
+<Base lang={lang} alternates={alternates} title={ui.careerTitle} description={ui.careerIntro}>
+  <div class="wrap">
+    <header class="page-head">
+      <p class="label crumbs">
+        <a href={href(lang)}>{SITE.title}</a>
+        <span>/</span>
+        <span>{ui.careerTitle}</span>
+      </p>
+      <h1>{ui.careerTitle}</h1>
+      <p class="lede">{ui.careerIntro}</p>
+    </header>
+
+    <section class="cv-section" aria-labelledby="cv-exp">
+      <h2 id="cv-exp" class="label cv-head" data-reveal>
+        {ui.careerExperience}
+      </h2>
+      <ol class="timeline">
+        {experience.map((r, i) => (
+          <li class="tl-item" data-reveal style={`--d: ${Math.min(i, 6) * 0.06}s`}>
+            <span class:list={['tl-dot', { 'is-current': r.current }]} aria-hidden="true" />
+            <div class="tl-body">
+              <p class="tl-meta label">
+                {r.period}
+                {r.location && <span class="tl-loc"> · {r.location}</span>}
+              </p>
+              <h3 class="tl-role">
+                {r.role}
+                <span class="tl-org"> · {r.org}</span>
+                {r.kind && <span class="tl-kind">{r.kind}</span>}
+              </h3>
+              {r.summary && <p class="tl-summary">{r.summary}</p>}
+              {r.highlights && (
+                <ul class="tl-points">
+                  {r.highlights.map((h) => (
+                    <li>{h}</li>
+                  ))}
+                </ul>
+              )}
+              {r.stack && <p class="tl-stack">{r.stack.join(' · ')}</p>}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="cv-section" aria-labelledby="cv-edu">
+      <h2 id="cv-edu" class="label cv-head" data-reveal>
+        {ui.careerEducation}
+      </h2>
+      <ol class="timeline">
+        {education.map((e, i) => (
+          <li class="tl-item" data-reveal style={`--d: ${Math.min(i, 6) * 0.06}s`}>
+            <span class="tl-dot" aria-hidden="true" />
+            <div class="tl-body">
+              <p class="tl-meta label">{e.period}</p>
+              <h3 class="tl-role">
+                {e.title}
+                <span class="tl-org"> · {e.org}</span>
+              </h3>
+              {e.detail && <p class="tl-summary">{e.detail}</p>}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  </div>
+</Base>

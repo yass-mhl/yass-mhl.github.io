@@ -87,6 +87,12 @@ const year = new Date().getFullYear();
         <nav class="site-nav" aria-label="Navigation">
           <a href={`${href(lang)}#work`}>{ui.navWork}</a>
           <a
+            href={href(lang, 'parcours')}
+            aria-current={path.startsWith(href(lang, 'parcours')) ? 'page' : undefined}
+          >
+            {ui.navParcours}
+          </a>
+          <a
             href={href(lang, 'blog')}
             aria-current={path.startsWith(href(lang, 'blog')) ? 'page' : undefined}
           >

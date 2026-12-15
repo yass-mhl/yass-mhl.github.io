@@ -59,7 +59,13 @@ const fr = {
   feedLatest: 'Derniers articles',
   footerNote: 'Site statique, sans traqueur.',
   navWork: 'Projets',
+  navParcours: 'Parcours',
   navContact: 'Contact',
+  careerTitle: 'Parcours',
+  careerIntro:
+    'Quatre ans à écrire du Rails en production — fintech, e-commerce, SaaS — et à transmettre, en parallèle d’une formation à l’école 42. Le fil rouge : comprendre ce qui se passe sous le capot, et de plus en plus, la sécurité applicative.',
+  careerExperience: 'Expérience',
+  careerEducation: 'Formation',
   toggleTheme: 'Changer de thème',
   heroKicker: 'Portfolio',
   heroIntro:
@@ -137,7 +143,13 @@ const en: Record<keyof typeof fr, string> = {
   feedLatest: 'Latest posts',
   footerNote: 'Static site, no trackers.',
   navWork: 'Work',
+  navParcours: 'Career',
   navContact: 'Contact',
+  careerTitle: 'Career',
+  careerIntro:
+    'Four years writing production Rails — fintech, e-commerce, SaaS — and teaching alongside, while studying at École 42. The common thread: understanding what happens under the hood, and increasingly, application security.',
+  careerExperience: 'Experience',
+  careerEducation: 'Education',
   toggleTheme: 'Toggle theme',
   heroKicker: 'Portfolio',
   heroIntro:
