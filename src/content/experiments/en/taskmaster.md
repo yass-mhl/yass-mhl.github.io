@@ -5,7 +5,8 @@ summary: 'A process supervisor: configuration, signals, automatic restarts and a
 status: wip
 stack: [processes, signals, Unix]
 demo: cast
-order: 3
+category: systems
+order: 8
 teaser: |
   config ──▶ spawn ──▶ RUNNING
                 ▲            │

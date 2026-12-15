@@ -5,7 +5,8 @@ summary: 'Quines: programs that print their own source code without ever reading
 status: wip
 stack: [C, self-reference]
 demo: quine
-order: 2
+category: systems
+order: 9
 teaser: |
   $ ./quine > out.c
   $ diff quine.c out.c && echo identical

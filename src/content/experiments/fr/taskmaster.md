@@ -5,7 +5,8 @@ summary: 'Un superviseur de processus : configuration, signaux, redémarrages au
 status: wip
 stack: [processus, signaux, Unix]
 demo: cast
-order: 3
+category: systems
+order: 8
 teaser: |
   config ──▶ spawn ──▶ RUNNING
                 ▲            │

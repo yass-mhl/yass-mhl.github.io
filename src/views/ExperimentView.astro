@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 import StatusLed from '../components/StatusLed.astro';
 import DemoSlot from '../components/DemoSlot.astro';
 import Term from '../components/Term.astro';
-import { href, t, type Lang } from '../lib/i18n';
+import { asset, href, t, type Lang } from '../lib/i18n';
 import { contentAlternates, slugOf, type Experiment } from '../lib/content';
 
 interface Props {
@@ -14,7 +14,7 @@ interface Props {
 const { entry, lang } = Astro.props;
 const ui = t(lang);
 const slug = slugOf(entry);
-const { title, code, summary, status, stack, repo, demo, og, teaser } = entry.data;
+const { title, code, summary, status, stack, repo, demo, og, teaser, cover } = entry.data;
 const { Content } = await render(entry);
 const alternates = await contentAlternates('experiments', slug, 'lab');
 ---
@@ -41,7 +41,8 @@ const alternates = await contentAlternates('experiments', slug, 'lab');
     </div>
   </header>
 
-  {teaser && <Term title={slug} text={teaser} />}
+  {cover && <img class="shot shot-lg" src={asset(cover.src)} alt={cover.alt} />}
+  {!cover && teaser && <Term title={slug} text={teaser} />}
   {demo !== 'none' && <DemoSlot kind={demo} slug={slug} lang={lang} />}
 
   <div class="prose">

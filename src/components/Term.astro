@@ -7,8 +7,10 @@ interface Props {
   title: string;
   text?: string;
   size?: 'sm' | 'md';
+  /** Ajoute un curseur clignotant après le texte. */
+  cursor?: boolean;
 }
-const { title, text, size = 'md' } = Astro.props;
+const { title, text, size = 'md', cursor = false } = Astro.props;
 ---
 
 <figure class={`term term-${size}`}>
@@ -20,5 +22,6 @@ const { title, text, size = 'md' } = Astro.props;
     </span>
     <span>{title}</span>
   </figcaption>
-  <pre class="term-body">{text}<slot /></pre>
+  <!-- Tout sur une ligne : dans un <pre>, chaque espace compte -->
+  <pre class="term-body">{text}{cursor && <span class="cursor" aria-hidden="true" />}</pre>
 </figure>

@@ -5,7 +5,8 @@ summary: 'A compiler for the B language, written in C with lex and yacc, that em
 status: wip
 stack: [C, lex, yacc, asm i386]
 demo: wasm
-order: 1
+category: systems
+order: 5
 featured: true
 teaser: |
   main() {

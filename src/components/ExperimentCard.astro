@@ -1,7 +1,7 @@
 ---
 import StatusLed from './StatusLed.astro';
 import Term from './Term.astro';
-import { href, type Lang } from '../lib/i18n';
+import { asset, href, type Lang } from '../lib/i18n';
 import { slugOf, type Experiment } from '../lib/content';
 
 interface Props {
@@ -9,7 +9,7 @@ interface Props {
   lang: Lang;
 }
 const { entry, lang } = Astro.props;
-const { title, code, summary, status, stack, teaser, featured } = entry.data;
+const { title, code, summary, status, stack, teaser, featured, cover } = entry.data;
 const slug = slugOf(entry);
 ---
 
@@ -32,7 +32,11 @@ const slug = slugOf(entry);
       ))}
     </ul>
   </div>
-  {teaser && <Term title={slug} text={teaser} size="sm" />}
+  {cover ? (
+    <img class="shot" src={asset(cover.src)} alt={cover.alt} loading="lazy" decoding="async" />
+  ) : (
+    teaser && <Term title={slug} text={teaser} size="sm" />
+  )}
   <span class="card-arrow" aria-hidden="true">
     →
   </span>

@@ -247,7 +247,7 @@ nav a[aria-current='page'] {
 
 .hero {
   display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
   gap: 3.5rem;
   align-items: center;
   padding-block: 4rem 3rem;
@@ -281,7 +281,7 @@ nav a[aria-current='page'] {
 }
 @media (max-width: 52rem) {
   .hero {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 2.5rem;
     padding-top: 2rem;
   }
@@ -307,6 +307,7 @@ nav a[aria-current='page'] {
 /* --- Fenêtre terminal --------------------------------------------------- */
 
 .term {
+  min-width: 0;
   margin: 0;
   background: var(--term);
   border: 1px solid var(--line);
@@ -374,10 +375,48 @@ nav a[aria-current='page'] {
   }
 }
 
+/* Familles de projets sur l'accueil */
+.family + .family {
+  margin-top: 3rem;
+}
+.family-title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  font-size: 1rem;
+  font-weight: 650;
+  letter-spacing: 0;
+  color: var(--muted);
+  margin: 0 0 1rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--line);
+}
+.family-title .dim {
+  font: 0.75rem var(--mono);
+}
+
+/* Captures d'écran (cartes et pages projet) */
+.shot {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin-top: auto;
+  box-shadow: 0 24px 48px -24px rgb(0 0 0 / 0.8);
+}
+.shot-lg {
+  margin-bottom: 1rem;
+}
+.prose .shot {
+  margin-block: 1.5rem;
+}
+
 /* --- Cartes de projet ---------------------------------------------------- */
 
 .card {
   position: relative;
+  min-width: 0; /* laisse les extraits défiler au lieu d'élargir la page */
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
@@ -442,7 +481,7 @@ nav a[aria-current='page'] {
 .card-featured {
   grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 2.5rem;
   align-items: center;
   padding: 2rem;
@@ -455,7 +494,7 @@ nav a[aria-current='page'] {
 }
 @media (max-width: 48rem) {
   .card-featured {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.25rem;
     padding: 1.5rem;
   }

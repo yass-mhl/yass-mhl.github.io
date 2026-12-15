@@ -5,7 +5,8 @@ summary: 'Un compilateur du langage B, écrit en C avec lex et yacc, qui génèr
 status: wip
 stack: [C, lex, yacc, asm i386]
 demo: wasm
-order: 1
+category: systems
+order: 5
 featured: true
 teaser: |
   main() {

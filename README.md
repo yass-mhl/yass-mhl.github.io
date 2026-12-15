@@ -55,10 +55,14 @@ public/
    status: wip # stable | wip | archived
    stack: [C, Unix]
    repo: https://github.com/<user>/<repo> # optionnel
-   demo: cast # none | wasm | quine | cast
+   category: systems # product | security | systems | graphics (section de l'accueil)
+   demo: cast # none | wasm | quine | cast | browser
    order: 5 # position sur l'accueil
    og: og/mon-projet.png # optionnel, image de partage dans public/
    featured: false # true = carte pleine largeur sur l'accueil
+   cover: # optionnel : capture affichée à la place de l'extrait
+     src: demos/<slug>/capture.webp
+     alt: 'Description de la capture'
    teaser: | # optionnel : extrait affiché dans une fenêtre terminal
      $ ./mon-projet --help
      usage: mon-projet [options]
@@ -94,11 +98,12 @@ Les pages de tags, le flux RSS (`/rss.xml`, `/en/rss.xml`) et le sitemap sont g�
 
 Chaque page d'expérience affiche aujourd'hui un emplacement « démo en préparation » selon le champ `demo`. Le site **ne compile jamais les projets** : chaque dépôt produit ses fichiers, qu'on copie dans `public/demos/<slug>/`. Il reste ensuite à brancher le lecteur dans `src/components/DemoSlot.astro`.
 
-| `demo`  | Projet             | Fichiers attendus dans `public/demos/<slug>/`                                                                                                                                                                                                                                               |
-| ------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `wasm`  | B                  | `b.js` + `b.wasm`, compilés avec Emscripten (`-sMODULARIZE -sINVOKE_RUN=0 -sEXIT_RUNTIME=0 -sFORCE_FILESYSTEM`). Entrée/sortie par le système de fichiers mémoire (`in.b` → `out.s`). Créer une instance neuve à chaque compilation, car les globales du parser ne sont pas remises à zéro. |
-| `quine` | dr-quine           | `quines.json` : `[{ "name", "lang", "source", "output" }]`, avec une sortie réelle vérifiée par `diff` dans la CI du dépôt dr-quine.                                                                                                                                                        |
-| `cast`  | Taskmaster, réseau | Sessions `*.cast` (format asciicast v2) enregistrées avec `asciinema rec`. Pour `ft_nmap`, enregistrer uniquement contre une machine qu'on a le droit de scanner (sa VM, ou `scanme.nmap.org`).                                                                                             |
+| `demo`    | Projet             | Fichiers attendus dans `public/demos/<slug>/`                                                                                                                                                                                                                                               |
+| --------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `wasm`    | B                  | `b.js` + `b.wasm`, compilés avec Emscripten (`-sMODULARIZE -sINVOKE_RUN=0 -sEXIT_RUNTIME=0 -sFORCE_FILESYSTEM`). Entrée/sortie par le système de fichiers mémoire (`in.b` → `out.s`). Créer une instance neuve à chaque compilation, car les globales du parser ne sont pas remises à zéro. |
+| `quine`   | dr-quine           | `quines.json` : `[{ "name", "lang", "source", "output" }]`, avec une sortie réelle vérifiée par `diff` dans la CI du dépôt dr-quine.                                                                                                                                                        |
+| `cast`    | Taskmaster, réseau | Sessions `*.cast` (format asciicast v2) enregistrées avec `asciinema rec`. Pour `ft_nmap`, enregistrer uniquement contre une machine qu'on a le droit de scanner (sa VM, ou `scanme.nmap.org`).                                                                                             |
+| `browser` | ft_otp, Arachnida  | Rien à copier : la démo est écrite en JS/TS dans `src/demos/<slug>.ts` et tourne dans la page.                                                                                                                                                                                              |
 
 ## Déploiement (GitHub Pages)
 

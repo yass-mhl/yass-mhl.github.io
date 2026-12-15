@@ -8,6 +8,7 @@
  *   - wasm  → éditeur B + assembleur généré (b.js + b.wasm)
  *   - quine → miroir source / sortie (quines.json)
  *   - cast  → lecteur de session terminal (*.cast, format asciicast v2)
+ *   - browser → démo écrite en JS/TS dans src/demos/<slug>.ts
  */
 import { t, type Lang } from '../lib/i18n';
 import type { Experiment } from '../lib/content';
@@ -19,7 +20,12 @@ interface Props {
 }
 const { kind, slug, lang } = Astro.props;
 const ui = t(lang);
-const pitch = { wasm: ui.demoWasm, quine: ui.demoQuine, cast: ui.demoCast }[kind];
+const pitch = {
+  wasm: ui.demoWasm,
+  quine: ui.demoQuine,
+  cast: ui.demoCast,
+  browser: ui.demoBrowser,
+}[kind];
 ---
 
 <aside class="demo-soon" data-demo={kind} data-slug={slug}>

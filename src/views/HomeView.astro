@@ -7,7 +7,13 @@ import Term from '../components/Term.astro';
 import { SITE } from '../site.config';
 import { PROFILE } from '../lib/profile';
 import { href, t, type Lang } from '../lib/i18n';
-import { allAlternates, getExperiments, getPosts, slugOf } from '../lib/content';
+import {
+  allAlternates,
+  getExperiments,
+  getExperimentsByCategory,
+  getPosts,
+  slugOf,
+} from '../lib/content';
 
 interface Props {
   lang: Lang;
@@ -16,6 +22,13 @@ const { lang } = Astro.props;
 const ui = t(lang);
 const experiments = await getExperiments(lang);
 const latest = (await getPosts(lang)).slice(0, 3);
+const families = await getExperimentsByCategory(lang);
+const categoryLabel = {
+  product: ui.catProduct,
+  security: ui.catSecurity,
+  systems: ui.catSystems,
+  graphics: ui.catGraphics,
+};
 
 // Le terminal du hero liste les vraies expériences du site.
 const statusLabel = { stable: ui.statusStable, wip: ui.statusWip, archived: ui.statusArchived };
@@ -56,20 +69,25 @@ const listing = [
         )}
       </div>
     </div>
-    <Term title={`${SITE.title}: ~/lab`}>
-      {listing}
-      <span class="cursor" aria-hidden="true"></span>
-    </Term>
+    <Term title={`${SITE.title}: ~/lab`} text={listing} cursor />
   </section>
 
   <section id="experiences" class="section" aria-labelledby="exp-title">
     <p class="eyebrow">ls experiments/</p>
     <h2 id="exp-title">{ui.experiments}</h2>
-    <div class="grid">
-      {experiments.map((entry) => (
-        <ExperimentCard entry={entry} lang={lang} />
-      ))}
-    </div>
+    {families.map(([category, list]) => (
+      <div class="family">
+        <h3 class="family-title">
+          {categoryLabel[category]}
+          <span class="dim">{list.length}</span>
+        </h3>
+        <div class="grid">
+          {list.map((entry) => (
+            <ExperimentCard entry={entry} lang={lang} />
+          ))}
+        </div>
+      </div>
+    ))}
   </section>
 
   <section class="section" aria-labelledby="bg-title">

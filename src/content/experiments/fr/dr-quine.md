@@ -5,7 +5,8 @@ summary: 'Des quines : des programmes qui affichent leur propre code source, san
 status: wip
 stack: [C, autoréférence]
 demo: quine
-order: 2
+category: systems
+order: 9
 teaser: |
   $ ./quine > out.c
   $ diff quine.c out.c && echo identique

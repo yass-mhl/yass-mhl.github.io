@@ -21,6 +21,18 @@ export async function getExperiments(lang: Lang): Promise<Experiment[]> {
   return all.sort((a, b) => a.data.order - b.data.order);
 }
 
+/** Ordre des familles sur l'accueil. */
+export const CATEGORIES = ['product', 'security', 'systems', 'graphics'] as const;
+export type Category = (typeof CATEGORIES)[number];
+
+/** Expériences d'une langue regroupées par famille, familles vides exclues. */
+export async function getExperimentsByCategory(lang: Lang): Promise<[Category, Experiment[]][]> {
+  const all = await getExperiments(lang);
+  return CATEGORIES.map(
+    (c) => [c, all.filter((e) => e.data.category === c)] as [Category, Experiment[]],
+  ).filter(([, list]) => list.length > 0);
+}
+
 /** Articles d'une langue, du plus récent au plus ancien. Les brouillons ne sortent qu'en dev. */
 export async function getPosts(lang: Lang): Promise<Post[]> {
   const all = await getCollection(

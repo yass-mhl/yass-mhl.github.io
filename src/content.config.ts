@@ -18,8 +18,16 @@ const experiments = defineCollection({
     status: z.enum(['stable', 'wip', 'archived']),
     stack: z.array(z.string()).min(1),
     repo: z.url().optional(),
-    /** Type de démo prévu ; "none" masque l'emplacement de démo. */
-    demo: z.enum(['none', 'wasm', 'quine', 'cast']).default('none'),
+    /** Famille : regroupe les projets en sections sur l'accueil (ordre dans lib/content.ts). */
+    category: z.enum(['product', 'security', 'systems', 'graphics']),
+    /**
+     * Type de démo prévu ; "none" masque l'emplacement de démo.
+     * wasm = programme C compilé en WebAssembly, quine = miroir source/sortie,
+     * cast = session terminal rejouée, browser = démo JS dans la page.
+     */
+    demo: z.enum(['none', 'wasm', 'quine', 'cast', 'browser']).default('none'),
+    /** Capture affichée sur la carte et en tête de page, à la place de l'extrait terminal. */
+    cover: z.object({ src: z.string(), alt: z.string() }).optional(),
     /** Ordre d'affichage sur l'accueil (croissant). */
     order: z.number().int(),
     /** Carte mise en avant (pleine largeur) sur l'accueil. */
