@@ -58,10 +58,16 @@ public/
    demo: cast # none | wasm | quine | cast
    order: 5 # position sur l'accueil
    og: og/mon-projet.png # optionnel, image de partage dans public/
+   featured: false # true = carte pleine largeur sur l'accueil
+   teaser: | # optionnel : extrait affiché dans une fenêtre terminal
+     $ ./mon-projet --help
+     usage: mon-projet [options]
    ---
 
    Le texte de la page, en Markdown.
    ```
+
+   Une capture, un GIF ou une vidéo marche déjà sans démo : déposer le fichier dans `public/demos/<slug>/` et l'insérer dans le texte, par exemple `![Démo](/demos/<slug>/demo.gif)`.
 
 2. `npm run dev` : la carte apparaît sur l'accueil et la page sur `/lab/<slug>/`.
 
