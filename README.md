@@ -100,11 +100,16 @@ Les pages de tags, le flux RSS (`/rss.xml`, `/en/rss.xml`) et le sitemap sont g�
 
 **En ligne aujourd'hui**
 
-| Projet    | Type      | Comment ça marche                                                                                                                                                                   |
-| --------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ft_otp    | `browser` | `src/demos/totp.ts` : TOTP avec Web Crypto, chaque étape affichée. Vérifié avec les vecteurs de test de la RFC 6238.                                                                |
-| Arachnida | `browser` | `src/demos/exif.ts` : lecteur EXIF pour JPEG, tout se passe dans le navigateur. Photo d'exemple générée par `node scripts/exif-sample.mjs` (métadonnées fictives, GPS de 42 Paris). |
-| minishell | `cast`    | `public/demos/minishell/session.cast` : vraie session enregistrée, rejouée par `src/demos/cast.ts`.                                                                                 |
+| Projet    | Type             | Comment ça marche                                                                                                                                                                                                                                          |
+| --------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ft_otp    | `browser`        | `src/demos/totp.ts` : TOTP avec Web Crypto, chaque étape affichée. Vérifié avec les vecteurs de test de la RFC 6238.                                                                                                                                       |
+| Arachnida | `browser`        | `src/demos/exif.ts` : lecteur EXIF pour JPEG, tout se passe dans le navigateur. Photo d'exemple générée par `node scripts/exif-sample.mjs` (métadonnées fictives, GPS de 42 Paris).                                                                        |
+| minishell | `cast` + parseur | `public/demos/minishell/session.cast` : vraie session enregistrée, rejouée par `src/demos/cast.ts`. En dessous, le **vrai parseur C** du projet compilé en WebAssembly (`parser.js` + `parser.wasm`) découpe ce que tape le visiteur ; rien n'est exécuté. |
+| cub3d     | `browser`        | `src/demos/raycaster.ts` : portage TypeScript du raycasting en C (mêmes formules, mêmes vitesses), jouable au clavier ou au tactile, sur les vraies cartes et textures (`node scripts/cub3d-assets.mjs <cub3d>`).                                          |
+
+**Recompiler le parseur de minishell** (seulement si le parsing du projet change) : installer [emsdk](https://github.com/emscripten-core/emsdk), `source emsdk_env.sh`, puis `scripts/minishell-wasm/build.sh <chemin/vers/minishell>`. Le script ne compile que le parsing et `libft` (pas d'exécution, pas de heredoc) avec `scripts/minishell-wasm/demo.c`, qui renvoie les tokens en JSON. Les fichiers produits sont commités : la CI n'a pas besoin d'Emscripten.
+
+**Terminal de l'accueil** : `src/components/HomeTerm.astro`. Sans JavaScript, c'est un simple listing ; avec, il accepte `help`, `ls`, `open <projet>`, `cat about.md`, `links`, `lang`, `clear`. Les projets et articles viennent du contenu, rien à mettre à jour à la main.
 
 **Ajouter une démo**
 

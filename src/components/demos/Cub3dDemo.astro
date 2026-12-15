@@ -1,0 +1,195 @@
+---
+/** Démo cub3d : le labyrinthe jouable, au clavier ou au tactile. */
+import { demoStrings } from '../../demos/strings';
+import { asset, type Lang } from '../../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+const s = demoStrings(Astro.props.lang);
+const maps = ['1', '2', '3', '4'];
+---
+
+<section class="demo-box cub" data-cub data-base={asset('demos/cub3d/')}>
+  <div class="cub-bar">
+    <span class="demo-label">{s.cubMap}</span>
+    {maps.map((m, i) => (
+      <button
+        type="button"
+        class="cub-map"
+        data-cub-map={m}
+        aria-pressed={i === 0 ? 'true' : 'false'}
+      >
+        {m}.cub
+      </button>
+    ))}
+  </div>
+  <div class="cub-stage">
+    <canvas width="480" height="320" tabindex="0" aria-label="cub3d" data-cub-canvas></canvas>
+    <button type="button" class="cub-start" data-cub-start>
+      ▶ {s.cubPlay}
+    </button>
+  </div>
+  <div class="cub-pad" aria-hidden="true">
+    <button type="button" data-key="ArrowLeft">
+      ⟲
+    </button>
+    <button type="button" data-key="KeyW">
+      ▲
+    </button>
+    <button type="button" data-key="ArrowRight">
+      ⟳
+    </button>
+    <button type="button" data-key="KeyA">
+      ◀
+    </button>
+    <button type="button" data-key="KeyS">
+      ▼
+    </button>
+    <button type="button" data-key="KeyD">
+      ▶
+    </button>
+  </div>
+  <p class="demo-note">
+    {s.cubHelp}
+    <br />
+    {s.cubNote}
+  </p>
+</section>
+
+<script>
+  import { loadTexture, parseCub, Raycaster } from '../../demos/raycaster';
+
+  const root = document.querySelector<HTMLElement>('[data-cub]');
+  if (root) {
+    const base = root.dataset.base!;
+    const canvas = root.querySelector<HTMLCanvasElement>('[data-cub-canvas]')!;
+    const startBtn = root.querySelector<HTMLButtonElement>('[data-cub-start]')!;
+    const ctx = canvas.getContext('2d')!;
+    const W = canvas.width;
+    const H = canvas.height;
+    const image = ctx.createImageData(W, H);
+    const buf = new Uint32Array(image.data.buffer);
+    const keys = new Set<string>();
+    let game: Raycaster | null = null;
+    let last = 0;
+
+    const texturesP = Promise.all(
+      ['NO', 'SO', 'EA', 'WE'].map((n) => loadTexture(`${base}${n}.png`)),
+    );
+
+    async function load(name: string) {
+      const [text, textures] = await Promise.all([
+        fetch(`${base}maps/${name}.cub`).then((r) => r.text()),
+        texturesP,
+      ]);
+      game = new Raycaster(parseCub(text), textures);
+      draw();
+    }
+
+    /** Mini-carte en haut à gauche : murs, joueur et direction. */
+    function minimap(g: Raycaster) {
+      const cell = Math.max(
+        2,
+        Math.floor(90 / Math.max(g.map.grid.length, ...g.map.grid.map((r) => r.length))),
+      );
+      ctx.globalAlpha = 0.75;
+      g.map.grid.forEach((row, y) =>
+        [...row].forEach((c, x) => {
+          if (c === ' ') return;
+          ctx.fillStyle = c === '1' ? '#ffb000' : '#0b0a08';
+          ctx.fillRect(8 + x * cell, 8 + y * cell, cell, cell);
+        }),
+      );
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(8 + g.x * cell, 8 + g.y * cell, Math.max(2, cell / 2), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(8 + g.x * cell, 8 + g.y * cell);
+      ctx.lineTo(8 + (g.x + g.dirx * 2) * cell, 8 + (g.y + g.diry * 2) * cell);
+      ctx.stroke();
+    }
+
+    function draw() {
+      if (!game) return;
+      game.render(buf, W, H);
+      ctx.putImageData(image, 0, 0);
+      minimap(game);
+    }
+
+    // Les vitesses du C sont « par appui de touche » : ici, ~30 pas par seconde touche maintenue.
+    function step(pressed: Set<string>, k: number) {
+      if (!game) return;
+      const f = (pressed.has('KeyW') ? 1 : 0) - (pressed.has('KeyS') ? 1 : 0);
+      const st = (pressed.has('KeyD') ? 1 : 0) - (pressed.has('KeyA') ? 1 : 0);
+      const r = (pressed.has('ArrowRight') ? 1 : 0) - (pressed.has('ArrowLeft') ? 1 : 0);
+      if (r) game.rotate(r, k);
+      if (f || st) game.move(f, st, k);
+      draw();
+    }
+
+    function frame(t: number) {
+      const k = Math.min(0.1, (t - last) / 1000) * 30;
+      last = t;
+      if (keys.size) step(keys, k);
+      requestAnimationFrame(frame);
+    }
+
+    const PLAY_KEYS = [
+      'KeyW',
+      'KeyA',
+      'KeyS',
+      'KeyD',
+      'ArrowLeft',
+      'ArrowRight',
+      'ArrowUp',
+      'ArrowDown',
+    ];
+    const alias = (code: string) =>
+      code === 'ArrowUp' ? 'KeyW' : code === 'ArrowDown' ? 'KeyS' : code;
+    canvas.addEventListener('keydown', (e) => {
+      if (e.code === 'Escape') return canvas.blur();
+      if (!PLAY_KEYS.includes(e.code)) return;
+      e.preventDefault(); // la page ne défile pas pendant qu'on joue
+      // Un appui bref compte comme un pas, comme dans le C ; maintenu, la boucle prend le relais.
+      if (!e.repeat) step(new Set([alias(e.code)]), 1);
+      keys.add(alias(e.code));
+    });
+    canvas.addEventListener('keyup', (e) => keys.delete(alias(e.code)));
+    canvas.addEventListener('blur', () => {
+      keys.clear();
+      startBtn.hidden = false;
+    });
+    canvas.addEventListener('focus', () => (startBtn.hidden = true));
+    startBtn.addEventListener('click', () => canvas.focus());
+
+    // Pavé tactile : maintenir un bouton = maintenir la touche.
+    for (const btn of root.querySelectorAll<HTMLButtonElement>('[data-key]')) {
+      const code = btn.dataset.key!;
+      btn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        keys.add(code);
+      });
+      for (const ev of ['pointerup', 'pointerleave', 'pointercancel'])
+        btn.addEventListener(ev, () => keys.delete(code));
+    }
+
+    for (const btn of root.querySelectorAll<HTMLButtonElement>('[data-cub-map]')) {
+      btn.addEventListener('click', () => {
+        root
+          .querySelectorAll('[data-cub-map]')
+          .forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        load(btn.dataset.cubMap!).then(() => canvas.focus());
+      });
+    }
+
+    load('1');
+    requestAnimationFrame((t) => {
+      last = t;
+      frame(t);
+    });
+  }
+</script>

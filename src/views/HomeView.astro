@@ -3,24 +3,17 @@
 import Base from '../layouts/Base.astro';
 import ExperimentCard from '../components/ExperimentCard.astro';
 import PostList from '../components/PostList.astro';
-import Term from '../components/Term.astro';
+import HomeTerm from '../components/HomeTerm.astro';
 import { SITE } from '../site.config';
 import { PROFILE } from '../lib/profile';
 import { href, t, type Lang } from '../lib/i18n';
-import {
-  allAlternates,
-  getExperiments,
-  getExperimentsByCategory,
-  getPosts,
-  slugOf,
-} from '../lib/content';
+import { allAlternates, getExperimentsByCategory, getPosts } from '../lib/content';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
 const ui = t(lang);
-const experiments = await getExperiments(lang);
 const latest = (await getPosts(lang)).slice(0, 3);
 const families = await getExperimentsByCategory(lang);
 const categoryLabel = {
@@ -29,17 +22,6 @@ const categoryLabel = {
   systems: ui.catSystems,
   graphics: ui.catGraphics,
 };
-
-// Le terminal du hero liste les vraies expériences du site.
-const statusLabel = { stable: ui.statusStable, wip: ui.statusWip, archived: ui.statusArchived };
-const width = Math.max(...experiments.map((e) => slugOf(e).length)) + 2;
-const listing = [
-  '$ ls -l experiments/',
-  ...experiments.map(
-    (e) => `${e.data.code}  ${slugOf(e).padEnd(width)}${statusLabel[e.data.status]}`,
-  ),
-  '$ ',
-].join('\n');
 ---
 
 <Base lang={lang} alternates={allAlternates()}>
@@ -69,7 +51,7 @@ const listing = [
         )}
       </div>
     </div>
-    <Term title={`${SITE.title}: ~/lab`} text={listing} cursor />
+    <HomeTerm lang={lang} />
   </section>
 
   <section id="experiences" class="section" aria-labelledby="exp-title">

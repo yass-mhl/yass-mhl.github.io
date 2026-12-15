@@ -1,0 +1,234 @@
+---
+/**
+ * Terminal du hero, utilisable au clavier : `help`, `ls`, `open <projet>`…
+ * Sans JavaScript, il reste un simple listing des expériences.
+ * Les sorties sont construites avec textContent (jamais innerHTML).
+ */
+import { SITE } from '../site.config';
+import { PROFILE } from '../lib/profile';
+import { href, t, type Lang } from '../lib/i18n';
+import { getExperiments, getPosts, slugOf } from '../lib/content';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const ui = t(lang);
+const experiments = await getExperiments(lang);
+const posts = await getPosts(lang);
+
+const statusLabel = { stable: ui.statusStable, wip: ui.statusWip, archived: ui.statusArchived };
+const width = Math.max(...experiments.map((e) => slugOf(e).length)) + 2;
+const listing = [
+  '$ ls -l experiments/',
+  ...experiments.map(
+    (e) => `${e.data.code}  ${slugOf(e).padEnd(width)}${statusLabel[e.data.status]}`,
+  ),
+].join('\n');
+
+const fr = lang === 'fr';
+const data = {
+  width,
+  exps: experiments.map((e) => ({
+    slug: slugOf(e),
+    code: e.data.code,
+    title: e.data.title,
+    status: statusLabel[e.data.status],
+    url: href(lang, `lab/${slugOf(e)}`),
+  })),
+  posts: posts.map((p) => ({ title: p.data.title, url: href(lang, `blog/${slugOf(p)}`) })),
+  blog: href(lang, 'blog'),
+  other: href(fr ? 'en' : 'fr', ''),
+  about: [`${SITE.author} · ${ui.role} → ${ui.focus}`, ui.bio, ''].concat(
+    PROFILE[lang].map((g) => `${g.label.padEnd(14)}${g.items.join(', ')}`),
+  ),
+  links: Object.entries(SITE.links).filter(([, url]) => url),
+  s: fr
+    ? {
+        hint: 'tape « help », ou clique ici',
+        help: [
+          'help              cette aide',
+          'ls                les expériences (ls blog : les articles)',
+          'open <projet>     ouvre une expérience (Tab complète)',
+          'cat about.md      qui je suis',
+          'links             GitHub, LinkedIn',
+          'lang en           switch to English',
+          'clear             efface l’écran',
+        ],
+        notFound: 'commande introuvable',
+        noProject: 'aucune expérience nommée',
+        opening: 'ouverture de',
+        noFile: 'fichier introuvable',
+        sudo: 'bien essayé. Ce labo tourne sans privilèges.',
+        usage: 'usage : open <projet>, ex. open cub3d',
+      }
+    : {
+        hint: 'type “help”, or click here',
+        help: [
+          'help              this help',
+          'ls                experiments (ls blog: articles)',
+          'open <project>    open an experiment (Tab completes)',
+          'cat about.md      who I am',
+          'links             GitHub, LinkedIn',
+          'lang fr           passer en français',
+          'clear             clear the screen',
+        ],
+        notFound: 'command not found',
+        noProject: 'no experiment named',
+        opening: 'opening',
+        noFile: 'no such file',
+        sudo: 'nice try. This lab runs without privileges.',
+        usage: 'usage: open <project>, e.g. open cub3d',
+      },
+};
+---
+
+<figure class="term term-md hterm" data-hterm={JSON.stringify(data)}>
+  <figcaption class="term-bar">
+    <span class="term-dots" aria-hidden="true">
+      <i></i>
+      <i></i>
+      <i></i>
+    </span>
+    <span>{`${SITE.title}: ~/lab`}</span>
+  </figcaption>
+  <div class="term-body hterm-body" data-hterm-body>
+    <pre class="hterm-out" data-hterm-out>{listing}</pre>
+    <form class="hterm-line" data-hterm-form hidden>
+      <span aria-hidden="true">$</span>
+      <input
+        type="text"
+        spellcheck="false"
+        autocomplete="off"
+        autocapitalize="off"
+        enterkeyhint="go"
+        aria-label={fr ? 'Terminal : tape help' : 'Terminal: type help'}
+        data-hterm-input
+      />
+    </form>
+  </div>
+</figure>
+
+<script>
+  interface Data {
+    width: number;
+    exps: { slug: string; code: string; title: string; status: string; url: string }[];
+    posts: { title: string; url: string }[];
+    blog: string;
+    other: string;
+    about: string[];
+    links: [string, string][];
+    s: Record<string, string> & { help: string[] };
+  }
+
+  const root = document.querySelector<HTMLElement>('[data-hterm]');
+  if (root) {
+    const d = JSON.parse(root.dataset.hterm!) as Data;
+    const body = root.querySelector<HTMLElement>('[data-hterm-body]')!;
+    const out = root.querySelector<HTMLElement>('[data-hterm-out]')!;
+    const form = root.querySelector<HTMLFormElement>('[data-hterm-form]')!;
+    const input = root.querySelector<HTMLInputElement>('[data-hterm-input]')!;
+    const history: string[] = [];
+    let cursor = 0;
+
+    form.hidden = false;
+    input.placeholder = d.s.hint;
+
+    /** Ajoute une ligne ; les liens sont de vrais <a>, le texte passe par textContent. */
+    function line(text = '', link?: string) {
+      const node = link ? document.createElement('a') : document.createTextNode(text);
+      if (link) {
+        (node as HTMLAnchorElement).href = link;
+        node.textContent = text;
+      }
+      out.append('\n', node);
+    }
+
+    const find = (q: string) =>
+      d.exps.find((e) => e.slug === q || e.code.toLowerCase() === q || e.slug.startsWith(q));
+
+    function run(raw: string) {
+      const [cmd = '', ...args] = raw.trim().split(/\s+/);
+      const arg = args.join(' ').toLowerCase();
+      switch (cmd.toLowerCase()) {
+        case '':
+          return;
+        case 'help':
+        case '?':
+          return d.s.help.forEach((l) => line(l));
+        case 'ls':
+        case 'll':
+          if (/blog/.test(arg)) return d.posts.forEach((p) => line(`  ${p.title}`, p.url));
+          return d.exps.forEach((e) =>
+            line(`${e.code}  ${e.slug.padEnd(d.width)}${e.status}`, e.url),
+          );
+        case 'open':
+        case 'cd': {
+          if (/^blog\/?$/.test(arg)) return go(d.blog, 'blog/');
+          if (/^\.\.?\/?$|^~$/.test(arg)) return;
+          if (!arg) return line(d.s.usage);
+          const e = find(arg.replace(/^(experiments|lab)\//, '').replace(/\/$/, ''));
+          return e ? go(e.url, e.title) : line(`${d.s.noProject} « ${arg} »`);
+        }
+        case 'cat':
+          if (/about/.test(arg)) return d.about.forEach((l) => line(l));
+          return line(`cat: ${arg}: ${d.s.noFile}`);
+        case 'whoami':
+          return line(d.about[0]);
+        case 'links':
+        case 'contact':
+          return d.links.forEach(([name, url]) => line(`${name.padEnd(10)}${url}`, url));
+        case 'lang':
+          return go(d.other, arg || 'en');
+        case 'clear':
+          out.textContent = '';
+          return;
+        case 'sudo':
+          return line(d.s.sudo);
+        default:
+          return line(`${cmd}: ${d.s.notFound} · help`);
+      }
+    }
+
+    function go(url: string, label: string) {
+      line(`${d.s.opening} ${label}…`);
+      setTimeout(() => (location.href = url), 250);
+    }
+
+    form.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      const raw = input.value;
+      line(`$ ${raw}`);
+      run(raw);
+      if (raw.trim()) history.push(raw);
+      cursor = history.length;
+      input.value = '';
+      body.scrollTop = body.scrollHeight;
+    });
+
+    input.addEventListener('keydown', (ev) => {
+      if (ev.key === 'ArrowUp' || ev.key === 'ArrowDown') {
+        ev.preventDefault();
+        cursor = Math.max(0, Math.min(history.length, cursor + (ev.key === 'ArrowUp' ? -1 : 1)));
+        input.value = history[cursor] ?? '';
+      } else if (ev.key === 'Tab') {
+        // Complétion du nom de projet après open / cd.
+        const m = input.value.match(/^(\s*(?:open|cd)\s+)(\S*)$/i);
+        if (!m) return;
+        ev.preventDefault();
+        const hits = d.exps.filter((e) => e.slug.startsWith(m[2]!.toLowerCase()));
+        if (hits.length === 1) input.value = m[1] + hits[0]!.slug;
+        else if (hits.length > 1) line(hits.map((e) => e.slug).join('  '));
+        body.scrollTop = body.scrollHeight;
+      } else if (ev.key === 'l' && ev.ctrlKey) {
+        ev.preventDefault();
+        out.textContent = '';
+      }
+    });
+
+    // Un clic n'importe où dans le terminal donne le focus à la ligne de commande.
+    body.addEventListener('click', (ev) => {
+      if (!(ev.target as HTMLElement).closest('a') && !getSelection()?.toString()) input.focus();
+    });
+  }
+</script>

@@ -4,7 +4,7 @@
  * sinon une mention « démo interactive à venir ».
  *
  * Une démo est considérée comme prête quand :
- *   - browser → un composant est déclaré dans BROWSER_DEMOS ci-dessous ;
+ *   - un composant est déclaré dans BROWSER_DEMOS ci-dessous (quel que soit `demo`) ;
  *   - cast    → public/demos/<slug>/session.cast existe (asciicast v2) ;
  *   - wasm / quine → pas encore de lecteur (voir le README).
  */
@@ -12,7 +12,9 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import OtpDemo from './demos/OtpDemo.astro';
 import ExifDemo from './demos/ExifDemo.astro';
+import Cub3dDemo from './demos/Cub3dDemo.astro';
 import CastPlayer from './demos/CastPlayer.astro';
+import ParserDemo from './demos/ParserDemo.astro';
 import { t, type Lang } from '../lib/i18n';
 import type { Experiment } from '../lib/content';
 
@@ -28,9 +30,11 @@ const ui = t(lang);
 const BROWSER_DEMOS: Record<string, typeof OtpDemo> = {
   'ft-otp': OtpDemo,
   arachnida: ExifDemo,
+  cub3d: Cub3dDemo,
+  minishell: ParserDemo,
 };
 
-const BrowserDemo = kind === 'browser' ? BROWSER_DEMOS[slug] : undefined;
+const BrowserDemo = BROWSER_DEMOS[slug];
 const hasCast =
   kind === 'cast' && existsSync(join(process.cwd(), 'public/demos', slug, 'session.cast'));
 const pitch = {
@@ -41,15 +45,11 @@ const pitch = {
 }[kind];
 ---
 
-{BrowserDemo ? (
+{BrowserDemo || hasCast ? (
   <div class="demo-live">
     <p class="eyebrow">demo://{slug}</p>
-    <BrowserDemo lang={lang} />
-  </div>
-) : hasCast ? (
-  <div class="demo-live">
-    <p class="eyebrow">demo://{slug}</p>
-    <CastPlayer slug={slug} lang={lang} />
+    {hasCast && <CastPlayer slug={slug} lang={lang} />}
+    {BrowserDemo && <BrowserDemo lang={lang} />}
   </div>
 ) : (
   <aside class="demo-soon" data-demo={kind}>

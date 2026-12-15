@@ -6,7 +6,7 @@ status: stable
 stack: [C, raycasting, DDA, MiniLibX]
 category: graphics
 repo: https://github.com/yass-mhl/cub3d
-demo: none
+demo: browser
 order: 11
 featured: true
 teaser: |

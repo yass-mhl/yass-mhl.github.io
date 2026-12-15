@@ -1,0 +1,151 @@
+---
+/**
+ * Démo minishell : le parseur C du projet, compilé en WebAssembly
+ * (scripts/minishell-wasm/build.sh → public/demos/minishell/parser.js + .wasm), appliqué en direct à ce que tape le visiteur.
+ */
+import { demoStrings } from '../../demos/strings';
+import { asset, type Lang } from '../../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+const s = demoStrings(Astro.props.lang);
+const examples = [
+  'echo "Hello $USER" \'$HOME\' | cat -e > out.txt',
+  'cat << EOF | grep 42 >> log.txt',
+  '< in.txt sort | uniq -c | wc -l',
+  'echo "quote non fermée',
+];
+const labels = { cmd: s.parserCmd, argv: s.parserArgv, error: s.parserError };
+---
+
+<section
+  class="demo-box parser"
+  data-parser={asset('demos/minishell/parser.js')}
+  data-labels={JSON.stringify(labels)}
+>
+  <p class="demo-label">{s.parserTitle}</p>
+  <p class="parser-intro">{s.parserIntro}</p>
+  <label class="parser-input">
+    <span aria-hidden="true">minishell$&gt;</span>
+    <input
+      type="text"
+      spellcheck="false"
+      autocomplete="off"
+      autocapitalize="off"
+      aria-label="minishell"
+      value={examples[0]}
+      data-parser-input
+    />
+  </label>
+  <div class="parser-examples">
+    <span class="dim">{s.parserExamples} :</span>
+    {examples.map((ex) => (
+      <button type="button" data-parser-example={ex}>
+        {ex}
+      </button>
+    ))}
+  </div>
+  <div class="parser-out" data-parser-out aria-live="polite">
+    <p class="dim">{s.parserLoading}</p>
+  </div>
+  <p class="demo-note">{s.parserEnv}</p>
+</section>
+
+<script>
+  interface WasmParser {
+    ccall(name: string, ret: string | null, types: string[], args: unknown[]): string;
+  }
+  interface Parsed {
+    ok: boolean;
+    cmds: { tokens: { word: string; type: string }[]; args: string[] }[];
+  }
+
+  const root = document.querySelector<HTMLElement>('[data-parser]');
+  if (root) {
+    const L = JSON.parse(root.dataset.labels!) as Record<string, string>;
+    const input = root.querySelector<HTMLInputElement>('[data-parser-input]')!;
+    const out = root.querySelector<HTMLElement>('[data-parser-out]')!;
+    const printed: string[] = [];
+
+    const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, cls?: string) => {
+      const node = document.createElement(tag);
+      if (text !== undefined) node.textContent = text;
+      if (cls) node.className = cls;
+      return node;
+    };
+
+    // Le module Emscripten (parser.js) est un script classique qui définit
+    // createMinishellParser ; il retrouve parser.wasm à côté de lui.
+    const modP = new Promise<void>((resolve, reject) => {
+      const tag = document.createElement('script');
+      tag.src = root.dataset.parser!;
+      tag.onload = () => resolve();
+      tag.onerror = reject;
+      document.head.append(tag);
+    }).then(async () => {
+      const init = (
+        window as unknown as { createMinishellParser: (o: object) => Promise<WasmParser> }
+      ).createMinishellParser;
+      const M = await init({
+        print: (t: string) => printed.push(t),
+        printErr: (t: string) => printed.push(t),
+      });
+      M.ccall('demo_init', null, [], []);
+      return M;
+    });
+
+    async function run() {
+      const M = await modP;
+      printed.length = 0;
+      const line = input.value;
+      if (!line.trim()) return out.replaceChildren();
+      const res = JSON.parse(M.ccall('demo_parse', 'string', ['string'], [line])) as Parsed;
+      const nodes: HTMLElement[] = [];
+      if (!res.ok) {
+        nodes.push(
+          el(
+            'p',
+            `${L.error} : ${printed.join(' ').replace(/\s+/g, ' ').trim() || '—'}`,
+            'parser-error',
+          ),
+        );
+      }
+      res.cmds.forEach((cmd, i) => {
+        const box = el('div', undefined, 'parser-cmd');
+        box.append(
+          el('p', `${L.cmd} ${i + 1}${i < res.cmds.length - 1 ? '  →  |' : ''}`, 'demo-label'),
+        );
+        const toks = el('ul', undefined, 'tokens');
+        for (const t of cmd.tokens) {
+          const li = el('li', undefined, `tok tok-${t.type.toLowerCase()}`);
+          li.append(
+            el('span', t.word === '' ? '""' : t.word, 'tok-word'),
+            el('span', t.type, 'tok-type'),
+          );
+          toks.append(li);
+        }
+        box.append(toks);
+        const argv = el('p', undefined, 'argv');
+        argv.append(el('span', `${L.argv} = `, 'dim'), el('code', JSON.stringify(cmd.args)));
+        box.append(argv);
+        nodes.push(box);
+      });
+      out.replaceChildren(...nodes);
+    }
+
+    let timer = 0;
+    input.addEventListener('input', () => {
+      clearTimeout(timer);
+      timer = window.setTimeout(run, 120);
+    });
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-parser-example]')) {
+      b.addEventListener('click', () => {
+        input.value = b.dataset.parserExample!;
+        input.focus();
+        run();
+      });
+    }
+    run();
+  }
+</script>
