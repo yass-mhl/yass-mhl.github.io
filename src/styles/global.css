@@ -67,6 +67,7 @@
  * héritent des bonnes valeurs, quel que soit le thème de la page.
  */
 :root:not([data-theme='dark']) :is(.term, .demo-box, .hterm, .preview, .prose pre) {
+  --bg: #0a0a09;
   --text: #edece8;
   --muted: #9c9a93;
   --dim: #64625c;
@@ -74,6 +75,7 @@
   --line-strong: rgb(255 255 255 / 0.18);
   --accent: #ffb000;
   --accent-soft: rgb(255 176 0 / 0.1);
+  --accent-ink: #1c1300;
   --surface: #111110;
   --surface-2: #171715;
   color: var(--text);
@@ -209,6 +211,7 @@ a:hover > .u {
   padding: 0 1.4rem;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
+  color: var(--text);
   font-weight: 500;
   font-size: 0.95rem;
   transition:
