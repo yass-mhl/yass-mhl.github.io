@@ -1,0 +1,11 @@
+---
+import TagView from '../../../views/TagView.astro';
+import { tagPaths } from '../../../lib/content';
+
+export function getStaticPaths() {
+  return tagPaths('fr');
+}
+const { tag, posts } = Astro.props;
+---
+
+<TagView tag={tag} posts={posts} lang="fr" />

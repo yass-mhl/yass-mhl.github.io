@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import { allAlternates } from '../lib/content';
+import { href } from '../lib/i18n';
+---
+
+<Base lang="fr" alternates={allAlternates()} title="404">
+  <header class="page-head">
+    <p class="prompt">~$ cd {Astro.url.pathname}</p>
+    <h1>
+      <span class="accent">404</span> · page introuvable
+    </h1>
+    <p class="lede">bash: cd: no such file or directory</p>
+  </header>
+  <p>
+    <a href={href('fr')}>~/ accueil</a> · <a href={href('en')}>~/en home</a>
+  </p>
+</Base>

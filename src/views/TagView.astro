@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import PostList from '../components/PostList.astro';
+import { href, t, LANGS, type Lang } from '../lib/i18n';
+import { getTags, type Alternates, type Post } from '../lib/content';
+
+interface Props {
+  tag: string;
+  posts: Post[];
+  lang: Lang;
+}
+const { tag, posts, lang } = Astro.props;
+const ui = t(lang);
+
+// La page du tag n'existe dans l'autre langue que si un article y porte ce tag.
+const alternates: Alternates = {};
+for (const l of LANGS) {
+  if ((await getTags(l)).has(tag)) alternates[l] = href(l, `blog/tags/${tag}`);
+}
+---
+
+<Base lang={lang} alternates={alternates} title={`#${tag}`}>
+  <header class="page-head">
+    <p class="prompt">~$ grep -l "#{tag}" blog/*.md</p>
+    <h1>
+      {ui.taggedWith} <span class="accent">#{tag}</span>
+    </h1>
+  </header>
+  <PostList posts={posts} lang={lang} />
+  <a class="back" href={href(lang, 'blog')}>
+    blog/
+  </a>
+</Base>

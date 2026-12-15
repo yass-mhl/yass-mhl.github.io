@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import PostList from '../components/PostList.astro';
+import TagList from '../components/TagList.astro';
+import { t, type Lang } from '../lib/i18n';
+import { allAlternates, getPosts, getTags } from '../lib/content';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const ui = t(lang);
+const posts = await getPosts(lang);
+const tags = await getTags(lang);
+const counts = new Map([...tags].map(([tag, list]) => [tag, list.length]));
+---
+
+<Base lang={lang} alternates={allAlternates('blog')} title="Blog" description={ui.blogDescription}>
+  <header class="page-head">
+    <p class="prompt">~$ cat blog/*.md</p>
+    <h1>Blog</h1>
+    <p class="lede">{ui.blogDescription}</p>
+    {tags.size > 0 && <TagList tags={[...tags.keys()]} counts={counts} lang={lang} />}
+  </header>
+  <PostList posts={posts} lang={lang} />
+</Base>

@@ -1,0 +1,31 @@
+---
+import StatusLed from './StatusLed.astro';
+import { href, type Lang } from '../lib/i18n';
+import { slugOf, type Experiment } from '../lib/content';
+
+interface Props {
+  entry: Experiment;
+  lang: Lang;
+}
+const { entry, lang } = Astro.props;
+const { title, code, summary, status, stack } = entry.data;
+---
+
+<article class="card">
+  <header class="card-head">
+    <span class="code">{code}</span>
+    <StatusLed status={status} lang={lang} />
+  </header>
+  <h3>
+    <!-- Le lien couvre toute la carte via ::after (voir global.css) -->
+    <a class="card-link" href={href(lang, `lab/${slugOf(entry)}`)}>
+      {title}
+    </a>
+  </h3>
+  <p>{summary}</p>
+  <ul class="chips" aria-label="stack">
+    {stack.map((s) => (
+      <li>{s}</li>
+    ))}
+  </ul>
+</article>

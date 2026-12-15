@@ -1,0 +1,26 @@
+---
+import { href, isoDate, t, type Lang } from '../lib/i18n';
+import { slugOf, type Post } from '../lib/content';
+
+interface Props {
+  posts: Post[];
+  lang: Lang;
+}
+const { posts, lang } = Astro.props;
+---
+
+{posts.length === 0 ? (
+  <p class="dim">{t(lang).noPosts}</p>
+) : (
+  <ul class="post-list">
+    {posts.map((post) => (
+      <li>
+        <time datetime={post.data.date.toISOString()}>{isoDate(post.data.date)}</time>
+        <div>
+          <a href={href(lang, `blog/${slugOf(post)}`)}>{post.data.title}</a>
+          <p>{post.data.description}</p>
+        </div>
+      </li>
+    ))}
+  </ul>
+)}

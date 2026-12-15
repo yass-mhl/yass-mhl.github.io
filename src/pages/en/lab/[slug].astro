@@ -1,0 +1,11 @@
+---
+import ExperimentView from '../../../views/ExperimentView.astro';
+import { experimentPaths } from '../../../lib/content';
+
+export function getStaticPaths() {
+  return experimentPaths('en');
+}
+const { entry } = Astro.props;
+---
+
+<ExperimentView entry={entry} lang="en" />

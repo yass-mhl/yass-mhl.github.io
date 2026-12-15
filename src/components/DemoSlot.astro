@@ -1,0 +1,45 @@
+---
+/**
+ * Emplacement de démo d'une expérience.
+ *
+ * v1 : affiche un écran « démo en préparation » qui annonce le type de démo prévu.
+ * v2 : remplacer le contenu de .demo-body selon `kind` par le composant réel,
+ * qui chargera ses fichiers depuis public/demos/<slug>/ (formats décrits dans le README) :
+ *   - wasm  → éditeur B + assembleur généré (b.js + b.wasm)
+ *   - quine → miroir source / sortie (quines.json)
+ *   - cast  → lecteur de session terminal (*.cast, format asciicast v2)
+ */
+import { t, type Lang } from '../lib/i18n';
+import type { Experiment } from '../lib/content';
+
+interface Props {
+  kind: Exclude<Experiment['data']['demo'], 'none'>;
+  slug: string;
+  lang: Lang;
+}
+const { kind, slug, lang } = Astro.props;
+const ui = t(lang);
+const pitch = { wasm: ui.demoWasm, quine: ui.demoQuine, cast: ui.demoCast }[kind];
+---
+
+<section class="demo" aria-label="demo">
+  <div class="demo-bar">
+    <span class="demo-dots" aria-hidden="true">
+      <i></i>
+      <i></i>
+      <i></i>
+    </span>
+    <span>demo://{slug}</span>
+    <span class="dim">{kind}</span>
+  </div>
+  <div class="demo-body">
+    <p>
+      <span class="dim">$</span> ./demo --start
+    </p>
+    <p class="accent">
+      {ui.demoPending}
+      <span class="cursor" aria-hidden="true"></span>
+    </p>
+    <p class="dim">{pitch}</p>
+  </div>
+</section>

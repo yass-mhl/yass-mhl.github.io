@@ -1,0 +1,22 @@
+---
+import { href, type Lang } from '../lib/i18n';
+
+interface Props {
+  tags: string[];
+  lang: Lang;
+  /** Nombre d'articles par tag, affiché si fourni. */
+  counts?: Map<string, number>;
+}
+const { tags, lang, counts } = Astro.props;
+---
+
+<ul class="chips tags">
+  {tags.map((tag) => (
+    <li>
+      <a href={href(lang, `blog/tags/${tag}`)}>
+        #{tag}
+        {counts?.get(tag) && <span class="dim"> {counts.get(tag)}</span>}
+      </a>
+    </li>
+  ))}
+</ul>

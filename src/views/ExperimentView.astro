@@ -1,0 +1,52 @@
+---
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import StatusLed from '../components/StatusLed.astro';
+import DemoSlot from '../components/DemoSlot.astro';
+import { href, t, type Lang } from '../lib/i18n';
+import { contentAlternates, slugOf, type Experiment } from '../lib/content';
+
+interface Props {
+  entry: Experiment;
+  lang: Lang;
+}
+const { entry, lang } = Astro.props;
+const ui = t(lang);
+const slug = slugOf(entry);
+const { title, code, summary, status, stack, repo, demo, og } = entry.data;
+const { Content } = await render(entry);
+const alternates = await contentAlternates('experiments', slug, 'lab');
+---
+
+<Base lang={lang} alternates={alternates} title={title} description={summary} og={og}>
+  <header class="page-head">
+    <p class="prompt">
+      <span class="code">{code}</span> · <StatusLed status={status} lang={lang} />
+    </p>
+    <h1>{title}</h1>
+    <p class="lede">{summary}</p>
+    <div class="meta">
+      <span>{ui.stack}:</span>
+      <ul class="chips">
+        {stack.map((s) => (
+          <li>{s}</li>
+        ))}
+      </ul>
+      {repo && (
+        <a href={repo} rel="noopener">
+          {ui.sourceCode} ↗
+        </a>
+      )}
+    </div>
+  </header>
+
+  {demo !== 'none' && <DemoSlot kind={demo} slug={slug} lang={lang} />}
+
+  <div class="prose">
+    <Content />
+  </div>
+
+  <a class="back" href={`${href(lang)}#experiences`}>
+    {ui.backToLab}
+  </a>
+</Base>

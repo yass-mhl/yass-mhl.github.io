@@ -1,0 +1,116 @@
+---
+/**
+ * Squelette commun : <head> (SEO, OpenGraph pour LinkedIn, hreflang), en-tête, pied de page.
+ */
+import '../styles/global.css';
+import { SITE } from '../site.config';
+import { LANGS, asset, href, t, type Lang } from '../lib/i18n';
+import type { Alternates } from '../lib/content';
+
+interface Props {
+  lang: Lang;
+  /** URL de chaque version linguistique de cette page (pour le sélecteur et hreflang). */
+  alternates: Alternates;
+  title?: string;
+  description?: string;
+  /** Image de partage, chemin dans public/. */
+  og?: string;
+  type?: 'website' | 'article';
+}
+
+const { lang, alternates, title, description, og, type = 'website' } = Astro.props;
+const ui = t(lang);
+const fullTitle = title ? `${title} · ${SITE.title}` : SITE.title;
+const desc = description ?? ui.siteDescription;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogPath = og ?? SITE.defaultOg;
+const ogImage = ogPath ? new URL(asset(ogPath), Astro.site).href : undefined;
+const path = Astro.url.pathname;
+const links = Object.entries(SITE.links).filter(([, url]) => url);
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0c0b09" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={desc} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href={asset('favicon.svg')} type="image/svg+xml" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${SITE.title} (${lang})`}
+      href={href(lang, 'rss.xml')}
+    />
+    {Object.entries(alternates).map(([l, url]) => (
+      <link rel="alternate" hreflang={l} href={new URL(url, Astro.site)} />
+    ))}
+
+    <!-- OpenGraph / Twitter : aperçu des liens partagés sur LinkedIn & co -->
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={SITE.title} />
+    <meta property="og:title" content={title ?? SITE.title} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={lang === 'fr' ? 'fr_FR' : 'en_GB'} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      {ui.skipToContent}
+    </a>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href={href(lang)}>
+          <span class="accent">{SITE.title}</span>
+          <span class="dim">:~$</span>
+        </a>
+        <nav aria-label="Navigation">
+          <a href={`${href(lang)}#experiences`}>{ui.navLab}/</a>
+          <a
+            href={href(lang, 'blog')}
+            aria-current={path.startsWith(href(lang, 'blog')) ? 'page' : undefined}
+          >
+            {ui.navBlog}/
+          </a>
+          <span class="lang-switch">
+            {LANGS.map((l) =>
+              l === lang ? (
+                <span aria-current="true">{l}</span>
+              ) : (
+                <a href={alternates[l] ?? href(l)} hreflang={l} lang={l} title={t(l).langName}>
+                  {l}
+                </a>
+              ),
+            )}
+          </span>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" class="wrap">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <span>
+          © {new Date().getFullYear()} {SITE.author} · {ui.footerNote}
+        </span>
+        <span class="footer-links">
+          {links.map(([name, url]) => (
+            <a href={url} rel="me noopener">
+              {name}
+            </a>
+          ))}
+          <a href={href(lang, 'rss.xml')}>{ui.rss}</a>
+        </span>
+      </div>
+    </footer>
+  </body>
+</html>

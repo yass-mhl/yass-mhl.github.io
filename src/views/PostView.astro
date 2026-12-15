@@ -1,0 +1,51 @@
+---
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import TagList from '../components/TagList.astro';
+import { formatDate, href, t, type Lang } from '../lib/i18n';
+import { contentAlternates, readingTime, slugOf, type Post } from '../lib/content';
+
+interface Props {
+  entry: Post;
+  lang: Lang;
+}
+const { entry, lang } = Astro.props;
+const ui = t(lang);
+const { title, description, date, updated, tags, og } = entry.data;
+const { Content } = await render(entry);
+const alternates = await contentAlternates('posts', slugOf(entry), 'blog');
+---
+
+<Base
+  lang={lang}
+  alternates={alternates}
+  title={title}
+  description={description}
+  og={og}
+  type="article"
+>
+  <article>
+    <header class="page-head">
+      <h1>{title}</h1>
+      <p class="lede">{description}</p>
+      <div class="meta">
+        <time datetime={date.toISOString()}>{formatDate(date, lang)}</time>
+        {updated && (
+          <span>
+            {ui.updatedOn} {formatDate(updated, lang)}
+          </span>
+        )}
+        <span>
+          {readingTime(entry)} {ui.minRead}
+        </span>
+        {tags.length > 0 && <TagList tags={tags} lang={lang} />}
+      </div>
+    </header>
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+  <a class="back" href={href(lang, 'blog')}>
+    blog/
+  </a>
+</Base>

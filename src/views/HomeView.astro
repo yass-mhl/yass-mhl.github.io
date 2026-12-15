@@ -1,0 +1,52 @@
+---
+/** Accueil : présentation courte, grille des expériences, derniers articles. */
+import Base from '../layouts/Base.astro';
+import ExperimentCard from '../components/ExperimentCard.astro';
+import PostList from '../components/PostList.astro';
+import { SITE } from '../site.config';
+import { href, t, type Lang } from '../lib/i18n';
+import { allAlternates, getExperiments, getPosts } from '../lib/content';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const ui = t(lang);
+const experiments = await getExperiments(lang);
+const latest = (await getPosts(lang)).slice(0, 3);
+---
+
+<Base lang={lang} alternates={allAlternates()}>
+  <section class="hero">
+    <p class="prompt">
+      <span class="user">{SITE.title}</span>:~$ whoami
+    </p>
+    <h1>{SITE.author}</h1>
+    <p class="bio">{ui.bio}</p>
+    <p class="prompt">
+      <span class="user">{SITE.title}</span>:~$ ls experiments/
+      <span class="cursor" aria-hidden="true"></span>
+    </p>
+  </section>
+
+  <section id="experiences" aria-labelledby="exp-title">
+    <h2 id="exp-title" class="section-title">
+      {ui.experiments}
+    </h2>
+    <div class="grid">
+      {experiments.map((entry) => (
+        <ExperimentCard entry={entry} lang={lang} />
+      ))}
+    </div>
+  </section>
+
+  <section aria-labelledby="posts-title">
+    <h2 id="posts-title" class="section-title">
+      {ui.latestPosts}
+    </h2>
+    <PostList posts={latest} lang={lang} />
+    <a class="more" href={href(lang, 'blog')}>
+      {ui.allPosts} →
+    </a>
+  </section>
+</Base>
