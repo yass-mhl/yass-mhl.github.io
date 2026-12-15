@@ -1,0 +1,63 @@
+---
+/** Page « s'abonner au flux » : visage lisible du RSS, dans tous les navigateurs. */
+import Base from '../layouts/Base.astro';
+import PostList from '../components/PostList.astro';
+import { href, t, LANGS, type Lang } from '../lib/i18n';
+import { getPosts, type Alternates } from '../lib/content';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const ui = t(lang);
+const latest = (await getPosts(lang)).slice(0, 5);
+const feedUrl = new URL(href(lang, 'rss.xml'), Astro.site).href;
+
+const alternates: Alternates = {};
+for (const l of LANGS) alternates[l] = href(l, 'blog/rss');
+---
+
+<Base lang={lang} alternates={alternates} title={ui.feedTitle} description={ui.feedIntro}>
+  <div class="wrap">
+    <header class="page-head">
+      <p class="label crumbs">
+        <a href={href(lang, 'blog')}>Blog</a> <span>/</span>
+        <span>RSS</span>
+      </p>
+      <h1>{ui.feedTitle}</h1>
+      <p class="lede">{ui.feedIntro}</p>
+    </header>
+
+    <div class="feed-url" data-feed>
+      <code data-feed-url>{feedUrl}</code>
+      <button type="button" class="btn btn-sm" data-feed-copy data-copied={ui.feedCopied}>
+        {ui.feedCopy}
+      </button>
+    </div>
+    <p class="muted feed-readers">{ui.feedReaders}</p>
+
+    <section style="margin-top: clamp(3rem, 6vw, 5rem)">
+      <p class="label">{ui.feedLatest}</p>
+      <PostList posts={latest} lang={lang} />
+    </section>
+  </div>
+</Base>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-feed]');
+  const btn = root?.querySelector<HTMLButtonElement>('[data-feed-copy]');
+  const url = root?.querySelector<HTMLElement>('[data-feed-url]')?.textContent ?? '';
+  btn?.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(url);
+      const done = btn.dataset.copied ?? 'OK';
+      const original = btn.textContent;
+      btn.textContent = done;
+      setTimeout(() => (btn.textContent = original), 1600);
+    } catch {
+      // Presse-papiers indisponible : on sélectionne l'adresse pour une copie manuelle.
+      const node = root?.querySelector('[data-feed-url]');
+      if (node) getSelection()?.selectAllChildren(node);
+    }
+  });
+</script>

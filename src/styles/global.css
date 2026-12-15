@@ -5,7 +5,43 @@
  * - Le style terminal du labo vit à part, dans lab.css.
  */
 
+/*
+ * Deux thèmes. Le clair (crème) est le défaut (:root) ; le sombre s'active
+ * avec data-theme="dark" sur <html>, posé avant le rendu par un script inline.
+ * Les terminaux et blocs de code restent toujours sombres (voir plus bas et lab.css).
+ */
 :root {
+  /* Thème clair (crème) — défaut */
+  --bg: #f4f0e8;
+  --surface: #faf6ee;
+  --surface-2: #ece5d8;
+  --term: #0c0b0a;
+  --line: rgb(28 24 16 / 0.12);
+  --line-strong: rgb(28 24 16 / 0.24);
+  --text: #1b1813;
+  --muted: #5d574c;
+  --dim: #938b7c;
+  --accent: #a85f06;
+  --accent-soft: rgb(168 95 6 / 0.12);
+  --accent-ink: #fff8ec;
+  --off: #cbc3b2;
+  --prose-text: #2c2820;
+  --grain: 0.03;
+  --header-bg: linear-gradient(rgb(244 240 232 / 0.86), rgb(244 240 232 / 0.62));
+
+  --sans:
+    'Geist Variable', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    sans-serif;
+  --mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  --wrap: 90rem;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --radius: 14px;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
   --bg: #0a0a09;
   --surface: #111110;
   --surface-2: #171715;
@@ -19,17 +55,32 @@
   --accent-soft: rgb(255 176 0 / 0.1);
   --accent-ink: #1c1300;
   --off: #3d3b36;
-
-  --sans:
-    'Geist Variable', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
-    sans-serif;
-  --mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-
-  --wrap: 90rem;
-  --gutter: clamp(1.25rem, 4vw, 3rem);
-  --radius: 14px;
-  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --prose-text: #d6d4ce;
+  --grain: 0.045;
+  --header-bg: linear-gradient(rgb(10 10 9 / 0.85), rgb(10 10 9 / 0.6));
   color-scheme: dark;
+}
+
+/*
+ * Îlots toujours sombres (terminaux, démos, blocs de code, aperçu flottant).
+ * On y redéclare les variables sombres : les enfants qui lisent var(--text) etc.
+ * héritent des bonnes valeurs, quel que soit le thème de la page.
+ */
+:root:not([data-theme='dark']) :is(.term, .demo-box, .hterm, .preview, .prose pre) {
+  --text: #edece8;
+  --muted: #9c9a93;
+  --dim: #64625c;
+  --line: rgb(255 255 255 / 0.09);
+  --line-strong: rgb(255 255 255 / 0.18);
+  --accent: #ffb000;
+  --accent-soft: rgb(255 176 0 / 0.1);
+  --surface: #111110;
+  --surface-2: #171715;
+  color: var(--text);
+}
+/* Code en ligne dans la prose claire : pastille sombre lisible */
+:root:not([data-theme='dark']) .prose code {
+  background: rgb(28 24 16 / 0.08);
 }
 
 *,
@@ -64,7 +115,7 @@ body::after {
   inset: 0;
   pointer-events: none;
   z-index: 50;
-  opacity: 0.045;
+  opacity: var(--grain);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
@@ -198,7 +249,7 @@ a:hover > .u {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: linear-gradient(rgb(10 10 9 / 0.85), rgb(10 10 9 / 0.6));
+  background: var(--header-bg);
   backdrop-filter: blur(14px) saturate(1.2);
   -webkit-backdrop-filter: blur(14px) saturate(1.2);
   border-bottom: 1px solid transparent;
@@ -263,14 +314,38 @@ a:hover > .u {
 @media (max-width: 44rem) {
   .header-inner {
     grid-template-columns: auto 1fr auto;
+    gap: 0.5rem;
+  }
+  .site-header .wrap {
+    padding-inline: 1rem;
   }
   .site-nav {
     justify-content: flex-end;
-    gap: 1rem;
-    font-size: 0.85rem;
+    gap: 0.9rem;
+    font-size: 0.8rem;
+    min-width: 0;
+  }
+  .header-end {
+    gap: 0.4rem;
   }
   .brand .label {
     display: none;
+  }
+}
+/* Très petits écrans : la navigation passe sous la marque, pleine largeur */
+@media (max-width: 26rem) {
+  .header-inner {
+    grid-template-columns: 1fr auto;
+    row-gap: 0.1rem;
+  }
+  .site-nav {
+    order: 3;
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+    gap: 1.25rem;
+    padding-top: 0.35rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.85rem;
   }
 }
 
@@ -1064,7 +1139,7 @@ a:hover > .u {
 .prose {
   font-size: 1.1rem;
   line-height: 1.75;
-  color: #d6d4ce;
+  color: var(--prose-text);
 }
 .prose > * + * {
   margin-top: 1.4rem;
@@ -1193,4 +1268,69 @@ a:hover > .u {
 }
 .reading > .lab-zone:empty {
   display: none;
+}
+
+/* Bascule de thème */
+.header-end {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 2.15rem;
+  height: 2.15rem;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    border-color 0.2s,
+    transform 0.4s var(--ease);
+}
+.theme-toggle:hover {
+  color: var(--text);
+  border-color: var(--line-strong);
+  transform: rotate(12deg);
+}
+/* On montre l'icône de la cible : lune en clair (→ sombre), soleil en sombre (→ clair) */
+.theme-toggle .i-sun {
+  display: none;
+}
+[data-theme='dark'] .theme-toggle .i-sun {
+  display: block;
+}
+[data-theme='dark'] .theme-toggle .i-moon {
+  display: none;
+}
+
+/* Page d'abonnement au flux */
+.feed-url {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.feed-url code {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font: 0.9rem var(--mono);
+  color: var(--text);
+}
+.feed-url .btn {
+  flex-shrink: 0;
+}
+.feed-readers {
+  margin-top: 1rem;
+  font-size: 0.92rem;
 }

@@ -49,9 +49,18 @@ const fr = {
   minRead: 'min de lecture',
   updatedOn: 'mis à jour le',
   rss: 'RSS',
+  feedTitle: 'S’abonner au flux',
+  feedIntro:
+    'Chaque nouvel article paraît dans le flux RSS. Colle cette adresse dans ton lecteur pour le suivre, sans compte ni e-mail.',
+  feedCopy: 'Copier',
+  feedCopied: 'Copié',
+  feedReaders:
+    'Fonctionne avec NetNewsWire, Feedly, Reeder, Thunderbird, et tout autre lecteur RSS.',
+  feedLatest: 'Derniers articles',
   footerNote: 'Site statique, sans traqueur.',
   navWork: 'Projets',
   navContact: 'Contact',
+  toggleTheme: 'Changer de thème',
   heroKicker: 'Portfolio',
   heroIntro:
     '<strong>Je construis des applications web en Rails</strong> et je passe le reste de mon temps sous le capot : C, assembleur, processus Unix, paquets réseau.',
@@ -119,9 +128,17 @@ const en: Record<keyof typeof fr, string> = {
   minRead: 'min read',
   updatedOn: 'updated on',
   rss: 'RSS',
+  feedTitle: 'Subscribe to the feed',
+  feedIntro:
+    'Every new post appears in the RSS feed. Paste this address into your reader to follow along, no account or email.',
+  feedCopy: 'Copy',
+  feedCopied: 'Copied',
+  feedReaders: 'Works with NetNewsWire, Feedly, Reeder, Thunderbird, and any other RSS reader.',
+  feedLatest: 'Latest posts',
   footerNote: 'Static site, no trackers.',
   navWork: 'Work',
   navContact: 'Contact',
+  toggleTheme: 'Toggle theme',
   heroKicker: 'Portfolio',
   heroIntro:
     '<strong>I build web applications with Rails</strong> and spend the rest of my time under the hood: C, assembly, Unix processes, network packets.',
