@@ -1,11 +1,13 @@
 ---
-/** Accueil : présentation courte, grille des expériences, derniers articles. */
+/** Accueil : présentation, projets, parcours, derniers articles. */
 import Base from '../layouts/Base.astro';
 import ExperimentCard from '../components/ExperimentCard.astro';
 import PostList from '../components/PostList.astro';
+import Term from '../components/Term.astro';
 import { SITE } from '../site.config';
+import { PROFILE } from '../lib/profile';
 import { href, t, type Lang } from '../lib/i18n';
-import { allAlternates, getExperiments, getPosts } from '../lib/content';
+import { allAlternates, getExperiments, getPosts, slugOf } from '../lib/content';
 
 interface Props {
   lang: Lang;
@@ -14,25 +16,55 @@ const { lang } = Astro.props;
 const ui = t(lang);
 const experiments = await getExperiments(lang);
 const latest = (await getPosts(lang)).slice(0, 3);
+
+// Le terminal du hero liste les vraies expériences du site.
+const statusLabel = { stable: ui.statusStable, wip: ui.statusWip, archived: ui.statusArchived };
+const width = Math.max(...experiments.map((e) => slugOf(e).length)) + 2;
+const listing = [
+  '$ ls -l experiments/',
+  ...experiments.map(
+    (e) => `${e.data.code}  ${slugOf(e).padEnd(width)}${statusLabel[e.data.status]}`,
+  ),
+  '$ ',
+].join('\n');
 ---
 
 <Base lang={lang} alternates={allAlternates()}>
   <section class="hero">
-    <p class="prompt">
-      <span class="user">{SITE.title}</span>:~$ whoami
-    </p>
-    <h1>{SITE.author}</h1>
-    <p class="bio">{ui.bio}</p>
-    <p class="prompt">
-      <span class="user">{SITE.title}</span>:~$ ls experiments/
+    <div class="hero-text">
+      <p class="eyebrow">~/whoami</p>
+      <h1>{SITE.author}</h1>
+      <p class="role">
+        {`${ui.role} `}
+        <span class="accent">→</span>
+        {` ${ui.focus}`}
+      </p>
+      <p class="pitch">{ui.bio}</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="#experiences">
+          {ui.seeProjects}
+        </a>
+        {SITE.links.github && (
+          <a class="btn" href={SITE.links.github} rel="me noopener">
+            GitHub
+          </a>
+        )}
+        {SITE.links.linkedin && (
+          <a class="btn" href={SITE.links.linkedin} rel="me noopener">
+            LinkedIn
+          </a>
+        )}
+      </div>
+    </div>
+    <Term title={`${SITE.title}: ~/lab`}>
+      {listing}
       <span class="cursor" aria-hidden="true"></span>
-    </p>
+    </Term>
   </section>
 
-  <section id="experiences" aria-labelledby="exp-title">
-    <h2 id="exp-title" class="section-title">
-      {ui.experiments}
-    </h2>
+  <section id="experiences" class="section" aria-labelledby="exp-title">
+    <p class="eyebrow">ls experiments/</p>
+    <h2 id="exp-title">{ui.experiments}</h2>
     <div class="grid">
       {experiments.map((entry) => (
         <ExperimentCard entry={entry} lang={lang} />
@@ -40,10 +72,24 @@ const latest = (await getPosts(lang)).slice(0, 3);
     </div>
   </section>
 
-  <section aria-labelledby="posts-title">
-    <h2 id="posts-title" class="section-title">
-      {ui.latestPosts}
-    </h2>
+  <section class="section" aria-labelledby="bg-title">
+    <p class="eyebrow">cat about.md</p>
+    <h2 id="bg-title">{ui.background}</h2>
+    <dl class="skills">
+      {PROFILE[lang].map((group) => (
+        <div>
+          <dt>{group.label}</dt>
+          {group.items.map((item) => (
+            <dd>{item}</dd>
+          ))}
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <section class="section" aria-labelledby="posts-title">
+    <p class="eyebrow">ls blog/</p>
+    <h2 id="posts-title">{ui.latestPosts}</h2>
     <PostList posts={latest} lang={lang} />
     <a class="more" href={href(lang, 'blog')}>
       {ui.allPosts} →

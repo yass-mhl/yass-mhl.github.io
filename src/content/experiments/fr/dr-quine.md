@@ -6,6 +6,10 @@ status: wip
 stack: [C, autoréférence]
 demo: quine
 order: 2
+teaser: |
+  $ ./quine > out.c
+  $ diff quine.c out.c && echo identique
+  identique
 ---
 
 Un quine est un programme dont la sortie est exactement son propre code source. Interdiction de tricher en ouvrant le fichier : le programme doit contenir une description de lui-même et savoir se reconstruire à partir d’elle.

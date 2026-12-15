@@ -3,6 +3,7 @@ import { render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import StatusLed from '../components/StatusLed.astro';
 import DemoSlot from '../components/DemoSlot.astro';
+import Term from '../components/Term.astro';
 import { href, t, type Lang } from '../lib/i18n';
 import { contentAlternates, slugOf, type Experiment } from '../lib/content';
 
@@ -13,15 +14,15 @@ interface Props {
 const { entry, lang } = Astro.props;
 const ui = t(lang);
 const slug = slugOf(entry);
-const { title, code, summary, status, stack, repo, demo, og } = entry.data;
+const { title, code, summary, status, stack, repo, demo, og, teaser } = entry.data;
 const { Content } = await render(entry);
 const alternates = await contentAlternates('experiments', slug, 'lab');
 ---
 
 <Base lang={lang} alternates={alternates} title={title} description={summary} og={og}>
   <header class="page-head">
-    <p class="prompt">
-      <span class="code">{code}</span> · <StatusLed status={status} lang={lang} />
+    <p class="eyebrow">
+      <span class="code">{code}</span> <StatusLed status={status} lang={lang} />
     </p>
     <h1>{title}</h1>
     <p class="lede">{summary}</p>
@@ -33,13 +34,14 @@ const alternates = await contentAlternates('experiments', slug, 'lab');
         ))}
       </ul>
       {repo && (
-        <a href={repo} rel="noopener">
+        <a class="btn btn-sm" href={repo} rel="noopener">
           {ui.sourceCode} ↗
         </a>
       )}
     </div>
   </header>
 
+  {teaser && <Term title={slug} text={teaser} />}
   {demo !== 'none' && <DemoSlot kind={demo} slug={slug} lang={lang} />}
 
   <div class="prose">

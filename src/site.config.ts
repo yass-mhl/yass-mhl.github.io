@@ -8,8 +8,8 @@ export const SITE = {
   /** Affiché dans l'en-tête et dans le titre des onglets. */
   title: 'yassin@lab',
   links: {
-    github: '', // ex. https://github.com/<user>
-    linkedin: '', // ex. https://www.linkedin.com/in/<profil>
+    github: 'https://github.com/yass-mhl',
+    linkedin: 'https://www.linkedin.com/in/yassin-mehlil-2b11b422b/',
   },
   /** Image de partage par défaut (dans public/), 1200×630. Vide = aucune. */
   defaultOg: 'og/default.png',

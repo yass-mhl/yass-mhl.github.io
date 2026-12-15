@@ -6,6 +6,15 @@ status: wip
 stack: [C, raw sockets, ICMP, TCP/IP]
 demo: cast
 order: 4
+teaser: |
+  0        8        16                31
+  ┌────────┬────────┬─────────────────┐
+  │ type 8 │ code 0 │    checksum     │
+  ├────────┴────────┼─────────────────┤
+  │   identifier    │    sequence     │
+  ├─────────────────┴─────────────────┤
+  │            payload …              │
+  └───────────────────────────────────┘
 ---
 
 Three classic network tools, rewritten in C on top of raw sockets: you build and parse the packets yourself instead of letting the OS do it.

@@ -6,6 +6,18 @@ status: wip
 stack: [C, lex, yacc, asm i386]
 demo: wasm
 order: 1
+featured: true
+teaser: |
+  main() {
+    auto i;
+    i = 0;
+    while (i < 10)
+      i = i + 1;
+    return (i);
+  }
+          │ lex → yacc → codegen
+          ▼
+  main.s  (i386)
 ---
 
 B is the direct ancestor of C: a typeless language where every value is a machine word. This project implements a compiler for it, from lexical analysis down to i386 assembly.

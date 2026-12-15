@@ -6,6 +6,11 @@ status: wip
 stack: [processus, signaux, Unix]
 demo: cast
 order: 3
+teaser: |
+  config ──▶ spawn ──▶ RUNNING
+                ▲            │
+                │  restart   │ SIGCHLD
+                └────────────┘ exit ≠ 0
 ---
 
 Taskmaster lance des programmes décrits dans un fichier de configuration, les surveille et les relance quand ils meurent. Un shell de contrôle permet de les démarrer, les arrêter ou les redémarrer à la main.

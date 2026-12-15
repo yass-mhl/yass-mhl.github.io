@@ -6,6 +6,18 @@ status: wip
 stack: [C, lex, yacc, asm i386]
 demo: wasm
 order: 1
+featured: true
+teaser: |
+  main() {
+    auto i;
+    i = 0;
+    while (i < 10)
+      i = i + 1;
+    return (i);
+  }
+          │ lex → yacc → codegen
+          ▼
+  main.s  (i386)
 ---
 
 B est l’ancêtre direct du C : un langage sans types, où toute valeur est un mot machine. Ce projet en implémente un compilateur, de l’analyse lexicale jusqu’à l’assembleur i386.

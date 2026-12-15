@@ -6,6 +6,15 @@ status: wip
 stack: [C, sockets raw, ICMP, TCP/IP]
 demo: cast
 order: 4
+teaser: |
+  0        8        16                31
+  ┌────────┬────────┬─────────────────┐
+  │ type 8 │ code 0 │    checksum     │
+  ├────────┴────────┼─────────────────┤
+  │   identifier    │    sequence     │
+  ├─────────────────┴─────────────────┤
+  │            payload …              │
+  └───────────────────────────────────┘
 ---
 
 Trois outils réseau classiques, réécrits en C au niveau des sockets raw : on construit et on lit soi-même les paquets au lieu de laisser le système le faire.

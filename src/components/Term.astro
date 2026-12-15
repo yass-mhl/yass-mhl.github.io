@@ -1,0 +1,24 @@
+---
+/**
+ * Mini-fenêtre de terminal : l'élément « labo » réutilisé partout
+ * (hero, cartes, pages projet). Le contenu est du texte préformaté.
+ */
+interface Props {
+  title: string;
+  text?: string;
+  size?: 'sm' | 'md';
+}
+const { title, text, size = 'md' } = Astro.props;
+---
+
+<figure class={`term term-${size}`}>
+  <figcaption class="term-bar">
+    <span class="term-dots" aria-hidden="true">
+      <i></i>
+      <i></i>
+      <i></i>
+    </span>
+    <span>{title}</span>
+  </figcaption>
+  <pre class="term-body">{text}<slot /></pre>
+</figure>

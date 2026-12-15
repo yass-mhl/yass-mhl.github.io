@@ -22,6 +22,13 @@ const experiments = defineCollection({
     demo: z.enum(['none', 'wasm', 'quine', 'cast']).default('none'),
     /** Ordre d'affichage sur l'accueil (croissant). */
     order: z.number().int(),
+    /** Carte mise en avant (pleine largeur) sur l'accueil. */
+    featured: z.boolean().default(false),
+    /**
+     * Extrait affiché dans une mini-fenêtre terminal, sur la carte et en tête de page.
+     * Texte brut multi-ligne (YAML "|"). Idéalement un vrai extrait du projet.
+     */
+    teaser: z.string().optional(),
     /** Image de partage spécifique, chemin dans public/ (ex. og/b.png). */
     og: z.string().optional(),
   }),
