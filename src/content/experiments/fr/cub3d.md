@@ -9,6 +9,9 @@ repo: https://github.com/yass-mhl/cub3d
 demo: browser
 order: 11
 featured: true
+cover:
+  src: demos/cub3d/cover.webp
+  alt: 'Couloir du labyrinthe rendu par le moteur de cub3d, murs texturés en perspective'
 teaser: |
   1111111111111111111
   10W1001001001000001

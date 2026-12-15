@@ -24,28 +24,45 @@ const alternates = await contentAlternates('posts', slugOf(entry), 'blog');
   og={og}
   type="article"
 >
-  <article>
-    <header class="page-head">
+  <article class="wrap">
+    <header class="page-head is-article">
+      <p class="label crumbs">
+        <a href={href(lang, 'blog')}>Blog</a> <span>/</span>
+        <time datetime={date.toISOString()}>{formatDate(date, lang)}</time>
+      </p>
       <h1>{title}</h1>
       <p class="lede">{description}</p>
-      <div class="meta">
-        <time datetime={date.toISOString()}>{formatDate(date, lang)}</time>
-        {updated && (
-          <span>
-            {ui.updatedOn} {formatDate(updated, lang)}
-          </span>
-        )}
-        <span>
-          {readingTime(entry)} {ui.minRead}
-        </span>
-        {tags.length > 0 && <TagList tags={tags} lang={lang} />}
-      </div>
     </header>
-    <div class="prose">
-      <Content />
+
+    <div class="reading">
+      <aside class="aside">
+        <dl class="facts" style="grid-template-columns: 1fr; margin: 0">
+          <div>
+            <dt class="label">{ui.minRead}</dt>
+            <dd>{readingTime(entry)} min</dd>
+          </div>
+          {updated && (
+            <div>
+              <dt class="label">{ui.updatedOn}</dt>
+              <dd>{formatDate(updated, lang)}</dd>
+            </div>
+          )}
+          {tags.length > 0 && (
+            <div>
+              <dt class="label">Tags</dt>
+              <dd>
+                <TagList tags={tags} lang={lang} />
+              </dd>
+            </div>
+          )}
+        </dl>
+      </aside>
+      <div class="prose">
+        <Content />
+      </div>
+      <a class="btn back" href={href(lang, 'blog')}>
+        ← Blog
+      </a>
     </div>
   </article>
-  <a class="back" href={href(lang, 'blog')}>
-    blog/
-  </a>
 </Base>

@@ -1,0 +1,655 @@
+/*
+ * Habillage « labo » : fenêtres terminal, voyants d'état et démos jouables.
+ * Utilisé uniquement sur les pages projet (lab/…) et dans le terminal de l'accueil.
+ */
+
+.cursor {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.1em;
+  vertical-align: text-bottom;
+  background: var(--accent);
+  animation: blink 1.1s steps(1) infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* --- Fenêtre terminal --------------------------------------------------- */
+
+.term {
+  min-width: 0;
+  margin: 0;
+  background: var(--term);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.03) inset,
+    0 24px 48px -24px rgb(0 0 0 / 0.8);
+}
+.term-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.55rem 0.9rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+  font: 0.75rem var(--mono);
+  color: var(--dim);
+}
+.term-dots {
+  display: flex;
+  gap: 0.35rem;
+}
+.term-dots i {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--off);
+}
+.term-dots i:first-child {
+  background: var(--accent);
+}
+.term-body {
+  margin: 0;
+  padding: 1.1rem 1.25rem;
+  font: 0.85rem/1.6 var(--mono);
+  color: var(--text);
+  overflow-x: auto;
+  white-space: pre;
+}
+.term-sm .term-body {
+  font-size: 0.72rem;
+  padding: 0.85rem 1rem;
+}
+
+.led {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font: 0.78rem var(--mono);
+  color: var(--muted);
+}
+.led-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--off);
+}
+.led-stable .led-dot {
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+}
+.led-wip .led-dot {
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+  animation: blink 1.6s steps(1) infinite;
+}
+
+.demo-soon {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1rem 0 3.5rem;
+  padding: 0.85rem 1.1rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: 10px;
+  font-size: 0.92rem;
+}
+.demo-soon p {
+  margin: 0;
+}
+
+/* --- Démos jouables ------------------------------------------------------ */
+
+.demo-live {
+  margin: 2rem 0 3.5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+.demo-live > .eyebrow {
+  margin: 0;
+}
+.demo-box {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+}
+.demo-label {
+  font: 600 0.72rem var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--dim);
+  margin: 0 0 0.5rem;
+}
+.demo-note {
+  font-size: 0.85rem;
+  color: var(--dim);
+  margin: 1rem 0 0;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.field > span {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--muted);
+  margin-bottom: 0.4rem;
+}
+.field-row {
+  display: flex;
+  gap: 0.6rem;
+}
+.field input {
+  flex: 1;
+  min-width: 0;
+  font: 0.8rem var(--mono);
+  color: var(--text);
+  background: var(--term);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  padding: 0.55rem 0.75rem;
+}
+.field input[aria-invalid] {
+  border-color: #ff6b4a;
+}
+.error {
+  display: block;
+  min-height: 1.2em;
+  color: #ff8a70;
+  font-size: 0.8rem;
+  margin-top: 0.3rem;
+}
+button.btn {
+  background: none;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+/* ft_otp */
+.otp-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  padding: 1.25rem 0 1.5rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+.otp-code {
+  font: 700 clamp(2.4rem, 7vw, 3.4rem) / 1 var(--mono);
+  color: var(--accent);
+  letter-spacing: 0.06em;
+  margin: 0;
+}
+.otp-timer {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.otp-timer p {
+  margin: 0;
+}
+.otp-timer svg {
+  width: 2.6rem;
+  height: 2.6rem;
+  transform: rotate(-90deg);
+}
+.otp-timer circle {
+  fill: none;
+  stroke-width: 3;
+}
+.ring-bg {
+  stroke: var(--line-strong);
+}
+.ring {
+  stroke: var(--accent);
+  stroke-dasharray: 100;
+  transition: stroke-dashoffset 0.9s linear;
+}
+.steps {
+  margin: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+.steps > div {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: 1rem;
+}
+.steps dt {
+  font: 0.78rem var(--mono);
+  color: var(--muted);
+}
+.steps dd {
+  margin: 0;
+  font: 0.78rem/1.6 var(--mono);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.steps mark {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-radius: 3px;
+  padding: 0 0.1em;
+}
+.steps mark.nib {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+@media (max-width: 34rem) {
+  .steps > div {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
+  }
+}
+
+/* Arachnida */
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 2rem 1rem;
+  border: 1.5px dashed var(--line-strong);
+  border-radius: 10px;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+.dropzone:hover,
+.dropzone.over,
+.dropzone:focus-within {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.dropzone u {
+  color: var(--accent);
+  text-decoration: none;
+}
+.exif-actions {
+  margin-top: 0.9rem;
+}
+.exif-result {
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+.exif-head {
+  display: flex;
+  gap: 1.25rem;
+  align-items: flex-start;
+  margin-bottom: 1.25rem;
+}
+.exif-head img {
+  width: 9rem;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+}
+.exif-head p {
+  margin: 0 0 0.5rem;
+}
+.exif-name {
+  font: 600 0.9rem var(--mono);
+}
+.exif-count.alert {
+  color: var(--accent);
+  font-weight: 600;
+}
+.exif-cleaned a {
+  font-size: 0.9rem;
+}
+.exif-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+}
+.exif-group {
+  background: var(--term);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 1rem;
+}
+.exif-gps {
+  border-color: rgb(255 176 0 / 0.5);
+}
+.exif-group h4 {
+  font: 600 0.72rem var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  margin: 0 0 0.6rem;
+}
+.exif-group dl {
+  margin: 0 0 0.5rem;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.25rem 0.75rem;
+  font: 0.78rem var(--mono);
+}
+.exif-group dt {
+  color: var(--dim);
+}
+.exif-group dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.exif-group a {
+  font-size: 0.85rem;
+}
+
+/* Lecteur de session */
+.cast-controls {
+  margin-left: auto;
+  display: flex;
+  gap: 0.5rem;
+}
+.cast-controls button {
+  font: 0.72rem var(--mono);
+  color: var(--muted);
+  background: none;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  padding: 0.1rem 0.5rem;
+  cursor: pointer;
+}
+.cast-controls button:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.cast-screen {
+  overflow-y: auto;
+  max-height: 60vh;
+}
+.cast-progress {
+  height: 2px;
+  background: var(--line);
+}
+.cast-progress span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+}
+
+/* cub3d */
+.cub-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.9rem;
+}
+.cub-bar .demo-label {
+  margin: 0 0.5rem 0 0;
+}
+.cub-map {
+  font: 0.75rem var(--mono);
+  color: var(--muted);
+  background: none;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 0.2rem 0.7rem;
+  cursor: pointer;
+}
+.cub-map[aria-pressed='true'] {
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.cub-stage {
+  position: relative;
+}
+.cub-stage canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  image-rendering: pixelated;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--term);
+}
+.cub-stage canvas:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.cub-start {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: fit-content;
+  height: fit-content;
+  padding: 0.75rem 1.25rem;
+  font: 600 0.95rem var(--sans);
+  color: var(--accent-ink);
+  background: var(--accent);
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.6);
+}
+.cub-start[hidden] {
+  display: none;
+}
+.cub-pad {
+  display: none;
+  grid-template-columns: repeat(3, 3.2rem);
+  gap: 0.4rem;
+  justify-content: center;
+  margin-top: 1rem;
+  touch-action: none;
+  user-select: none;
+}
+.cub-pad button {
+  height: 3.2rem;
+  font-size: 1.1rem;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+}
+.cub-pad button:active {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+/* Pavé visible seulement sur écran tactile */
+@media (pointer: coarse) {
+  .cub-pad {
+    display: grid;
+  }
+}
+
+/* Parseur minishell */
+.parser-intro {
+  color: var(--muted);
+  margin: 0 0 1rem;
+}
+.parser-input {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: var(--term);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  padding: 0.65rem 0.85rem;
+  font: 0.9rem var(--mono);
+}
+.parser-input:focus-within {
+  border-color: var(--accent);
+}
+.parser-input span {
+  color: var(--accent);
+  white-space: nowrap;
+}
+.parser-input input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  color: var(--text);
+  background: none;
+  border: 0;
+  outline: none;
+}
+.parser-examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  margin: 0.75rem 0 1.25rem;
+  font-size: 0.8rem;
+}
+.parser-examples button {
+  font: 0.72rem var(--mono);
+  color: var(--muted);
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.15rem 0.6rem;
+  cursor: pointer;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.parser-examples button:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.parser-out {
+  display: grid;
+  gap: 0.75rem;
+  min-height: 6rem;
+}
+.parser-cmd {
+  background: var(--term);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+}
+.tokens {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.tok {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  padding: 0.25rem 0.5rem;
+  max-width: 100%;
+}
+.tok-word {
+  font: 0.85rem var(--mono);
+  color: var(--text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.tok-type {
+  font: 600 0.6rem var(--mono);
+  letter-spacing: 0.06em;
+  color: var(--dim);
+}
+/* Redirections et leurs cibles en ambre, pour les distinguer des arguments */
+.tok:not(.tok-arg) {
+  border-color: rgb(255 176 0 / 0.55);
+  background: var(--accent-soft);
+}
+.tok:not(.tok-arg) .tok-type {
+  color: var(--accent);
+}
+.argv {
+  margin: 0;
+  font: 0.8rem var(--mono);
+  overflow-wrap: anywhere;
+}
+.argv code {
+  color: #ffd27a;
+}
+.parser-error {
+  margin: 0;
+  color: #ff8a70;
+  font: 0.85rem var(--mono);
+}
+
+/* Terminal interactif du hero */
+.hterm-body {
+  white-space: normal;
+  max-height: 22rem;
+  overflow-y: auto;
+  cursor: text;
+}
+.hterm-out {
+  margin: 0;
+  font: inherit;
+  /* Les longues lignes (bio) reviennent à la ligne au lieu de déborder */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.hterm-out a {
+  color: inherit;
+  text-decoration: none;
+}
+.hterm-out a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.hterm-line {
+  display: flex;
+  gap: 0.6ch;
+}
+.hterm-line[hidden] {
+  display: none;
+}
+.hterm-line span {
+  color: var(--accent);
+}
+.hterm-line input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--text);
+  caret-color: var(--accent);
+  background: none;
+  border: 0;
+  outline: none;
+}
+.hterm-line input::placeholder {
+  color: var(--dim);
+}
+
+/* Étiquette « demo://… » au-dessus des démos */
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  font: 500 0.75rem/1.4 var(--mono);
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+.lab-zone {
+  margin-bottom: clamp(3rem, 6vw, 5rem);
+}
+.lab-zone > .term {
+  margin-bottom: 2rem;
+}

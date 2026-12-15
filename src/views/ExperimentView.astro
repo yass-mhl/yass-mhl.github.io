@@ -1,7 +1,10 @@
 ---
+/**
+ * Page projet : présentation éditoriale en haut, puis la partie « labo »
+ * (démo, terminal) et le texte du projet.
+ */
 import { render } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import StatusLed from '../components/StatusLed.astro';
 import DemoSlot from '../components/DemoSlot.astro';
 import Term from '../components/Term.astro';
 import { asset, href, t, type Lang } from '../lib/i18n';
@@ -14,42 +17,76 @@ interface Props {
 const { entry, lang } = Astro.props;
 const ui = t(lang);
 const slug = slugOf(entry);
-const { title, code, summary, status, stack, repo, demo, og, teaser, cover } = entry.data;
+const { title, code, summary, status, stack, repo, demo, og, teaser, cover, category } = entry.data;
 const { Content } = await render(entry);
 const alternates = await contentAlternates('experiments', slug, 'lab');
+const categoryLabel = {
+  product: ui.catProduct,
+  security: ui.catSecurity,
+  systems: ui.catSystems,
+  graphics: ui.catGraphics,
+}[category];
+const statusLabel = { stable: ui.statusStable, wip: ui.statusWip, archived: ui.statusArchived }[
+  status
+];
 ---
 
 <Base lang={lang} alternates={alternates} title={title} description={summary} og={og}>
-  <header class="page-head">
-    <p class="eyebrow">
-      <span class="code">{code}</span> <StatusLed status={status} lang={lang} />
-    </p>
-    <h1>{title}</h1>
-    <p class="lede">{summary}</p>
-    <div class="meta">
-      <span>{ui.stack}:</span>
-      <ul class="chips">
-        {stack.map((s) => (
-          <li>{s}</li>
-        ))}
-      </ul>
-      {repo && (
-        <a class="btn btn-sm" href={repo} rel="noopener">
-          {ui.sourceCode} ↗
-        </a>
-      )}
+  <div class="wrap">
+    <header class="page-head">
+      <p class="label crumbs">
+        <a href={`${href(lang)}#work`}>{ui.navWork}</a> <span>/</span>
+        <span>{code}</span>
+      </p>
+      <h1>{title}</h1>
+      <p class="lede">{summary}</p>
+      <dl class="facts">
+        <div>
+          <dt class="label">{ui.factField}</dt>
+          <dd>{categoryLabel}</dd>
+        </div>
+        <div>
+          <dt class="label">{ui.factStatus}</dt>
+          <dd>
+            <span class={`badge badge-${status}`}>{statusLabel}</span>
+          </dd>
+        </div>
+        <div>
+          <dt class="label">{ui.factStack}</dt>
+          <dd>{stack.join(' · ')}</dd>
+        </div>
+        <div>
+          <dt class="label">{ui.factSource}</dt>
+          <dd>
+            {repo ? (
+              <a href={repo} rel="noopener">
+                GitHub ↗
+              </a>
+            ) : (
+              <span class="muted">{ui.privateRepo}</span>
+            )}
+          </dd>
+        </div>
+      </dl>
+    </header>
+
+    {cover && demo === 'none' && (
+      <figure class="cover">
+        <img src={asset(cover.src)} alt={cover.alt} />
+      </figure>
+    )}
+
+    <div class="reading">
+      <div class="lab-zone">
+        {!cover && teaser && <Term title={slug} text={teaser} />}
+        {demo !== 'none' && <DemoSlot kind={demo} slug={slug} lang={lang} />}
+      </div>
+      <div class="prose">
+        <Content />
+      </div>
+      <a class="btn back" href={`${href(lang)}#work`}>
+        ← {ui.navWork}
+      </a>
     </div>
-  </header>
-
-  {cover && <img class="shot shot-lg" src={asset(cover.src)} alt={cover.alt} />}
-  {!cover && teaser && <Term title={slug} text={teaser} />}
-  {demo !== 'none' && <DemoSlot kind={demo} slug={slug} lang={lang} />}
-
-  <div class="prose">
-    <Content />
   </div>
-
-  <a class="back" href={`${href(lang)}#experiences`}>
-    {ui.backToLab}
-  </a>
 </Base>

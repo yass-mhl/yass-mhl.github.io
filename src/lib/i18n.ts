@@ -15,8 +15,8 @@ const fr = {
   langName: 'Français',
   siteDescription:
     'Portfolio-labo de Yassin : compilateurs, systèmes, réseau bas niveau et sécurité applicative.',
-  navLab: 'lab',
-  navBlog: 'blog',
+  navLab: 'Labo',
+  navBlog: 'Blog',
   skipToContent: 'Aller au contenu',
   bio: 'Rails au quotidien, alumni de l’école 42. J’aime comprendre ce qui se passe sous le capot : compilateurs, processus, paquets réseau. Ce site est mon labo, chaque projet y est une expérience.',
   role: 'Software Engineer',
@@ -50,14 +50,43 @@ const fr = {
   updatedOn: 'mis à jour le',
   rss: 'RSS',
   footerNote: 'Site statique, sans traqueur.',
+  navWork: 'Projets',
+  navContact: 'Contact',
+  heroKicker: 'Portfolio',
+  heroIntro:
+    '<strong>Je construis des applications web en Rails</strong> et je passe le reste de mon temps sous le capot : C, assembleur, processus Unix, paquets réseau.',
+  selectedWork: 'Projets phares',
+  selectedNote:
+    'Une sélection de projets aboutis, chacun avec sa page et souvent une démo jouable.',
+  indexTitle: 'Index',
+  indexNote: 'Tous les projets, du produit au bas niveau. Survole une ligne pour un aperçu.',
+  consoleTitle: 'Ou au clavier',
+  consoleNote:
+    'Le même index, en ligne de commande. Tape <kbd>help</kbd>, puis <kbd>open cub3d</kbd>.',
+  aboutTitle: 'À propos',
+  statement:
+    'Développeur Rails au quotidien, formé à l’école 42. <em>J’aime comprendre ce qui se passe sous le capot, et je m’oriente vers</em> la sécurité applicative.',
+  writingTitle: 'Écrits',
+  writingNote: 'Notes techniques : ce que j’apprends, expliqué simplement.',
+  contactTitle: 'Parlons-en',
+  contactNote:
+    'Une opportunité, une question sur un projet ? Le plus simple : un message sur LinkedIn.',
+  backToTop: 'Haut de page',
+  viewProject: 'Voir le projet',
+  factField: 'Domaine',
+  factStatus: 'Statut',
+  factStack: 'Stack',
+  factSource: 'Source',
+  privateRepo: 'Dépôt privé',
+  onThisPage: 'Article',
 };
 
 const en: Record<keyof typeof fr, string> = {
   langName: 'English',
   siteDescription:
     'Yassin’s lab-portfolio: compilers, systems, low-level networking and application security.',
-  navLab: 'lab',
-  navBlog: 'blog',
+  navLab: 'Lab',
+  navBlog: 'Blog',
   skipToContent: 'Skip to content',
   bio: 'Rails by day, 42 alumnus. I like understanding what happens under the hood: compilers, processes, network packets. This site is my lab, and every project is an experiment.',
   role: 'Software Engineer',
@@ -91,6 +120,35 @@ const en: Record<keyof typeof fr, string> = {
   updatedOn: 'updated on',
   rss: 'RSS',
   footerNote: 'Static site, no trackers.',
+  navWork: 'Work',
+  navContact: 'Contact',
+  heroKicker: 'Portfolio',
+  heroIntro:
+    '<strong>I build web applications with Rails</strong> and spend the rest of my time under the hood: C, assembly, Unix processes, network packets.',
+  selectedWork: 'Selected work',
+  selectedNote:
+    'A selection of finished projects, each with its own page and often a playable demo.',
+  indexTitle: 'Index',
+  indexNote: 'Every project, from product to low-level. Hover a row for a preview.',
+  consoleTitle: 'Or by keyboard',
+  consoleNote:
+    'The same index, as a command line. Type <kbd>help</kbd>, then <kbd>open cub3d</kbd>.',
+  aboutTitle: 'About',
+  statement:
+    'Rails developer by day, trained at 42. <em>I like understanding what happens under the hood, and I am heading towards</em> application security.',
+  writingTitle: 'Writing',
+  writingNote: 'Technical notes: what I learn, explained plainly.',
+  contactTitle: 'Let’s talk',
+  contactNote:
+    'An opportunity, a question about a project? The easiest way is a message on LinkedIn.',
+  backToTop: 'Back to top',
+  viewProject: 'View project',
+  factField: 'Field',
+  factStatus: 'Status',
+  factStack: 'Stack',
+  factSource: 'Source',
+  privateRepo: 'Private repository',
+  onThisPage: 'Article',
 };
 
 const ui = { fr, en } as const;

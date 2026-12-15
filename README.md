@@ -29,13 +29,14 @@ src/
 ├── content/
 │   ├── experiments/{fr,en}/<slug>.md   → /lab/<slug>/ et /en/lab/<slug>/
 │   └── posts/{fr,en}/<slug>.md         → /blog/<slug>/ et /en/blog/<slug>/
-├── components/             # cartes, voyants d'état, emplacement de démo, listes
+├── components/             # terminal, emplacement de démo, listes, démos
 ├── layouts/Base.astro      # <head> (SEO, OpenGraph, hreflang), en-tête, pied de page
 ├── views/                  # une vue par type de page, partagée entre FR et EN
 ├── pages/                  # routes : fichiers minces qui appellent les vues
 │   └── en/                 # les mêmes routes pour l'anglais
 ├── lib/                    # i18n (textes d'interface, URLs), accès au contenu, RSS
-└── styles/global.css       # thème « labo » : fond sombre, accent ambre
+├── styles/global.css       # design éditorial sombre (Geist, grille, animations)
+├── styles/lab.css          # habillage terminal des pages projet et des démos
 public/
 ├── demos/<slug>/           # fichiers de démo produits par les dépôts des projets
 └── og/                     # images de partage 1200×630
@@ -132,4 +133,5 @@ Aucun secret n'est requis.
 
 - Nom, liens GitHub/LinkedIn : `src/site.config.ts`.
 - Image de partage par défaut : `public/og/default.png` (1200×630), générée depuis `design/og-default.svg` avec `node -e "require('sharp')('design/og-default.svg').png().toFile('public/og/default.png')"` (sharp est déjà installé par Astro).
-- Couleurs : variables en haut de `src/styles/global.css`.
+- Couleurs et polices : variables en haut de `src/styles/global.css` (Geist et Geist Mono, auto-hébergées via `@fontsource-variable`). Le style terminal du labo est dans `src/styles/lab.css`.
+- Projets phares de l'accueil : `featured: true` **et** une image `cover`. Couverture de cub3d générée par `node --experimental-transform-types scripts/cub3d-cover.mjs`.

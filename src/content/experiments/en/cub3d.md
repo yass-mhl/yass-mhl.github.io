@@ -9,6 +9,9 @@ repo: https://github.com/yass-mhl/cub3d
 demo: browser
 order: 11
 featured: true
+cover:
+  src: demos/cub3d/cover.webp
+  alt: 'A maze corridor rendered by the cub3d engine, textured walls in perspective'
 teaser: |
   1111111111111111111
   10W1001001001000001

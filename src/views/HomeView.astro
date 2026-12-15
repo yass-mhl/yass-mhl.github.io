@@ -1,84 +1,197 @@
 ---
-/** Accueil : présentation, projets, parcours, derniers articles. */
+/** Accueil : hero, projets phares, index des projets, à propos, écrits. */
 import Base from '../layouts/Base.astro';
-import ExperimentCard from '../components/ExperimentCard.astro';
 import PostList from '../components/PostList.astro';
 import HomeTerm from '../components/HomeTerm.astro';
 import { SITE } from '../site.config';
 import { PROFILE } from '../lib/profile';
-import { href, t, type Lang } from '../lib/i18n';
-import { allAlternates, getExperimentsByCategory, getPosts } from '../lib/content';
+import { asset, href, t, type Lang } from '../lib/i18n';
+import { allAlternates, getExperiments, getPosts, slugOf } from '../lib/content';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
 const ui = t(lang);
-const latest = (await getPosts(lang)).slice(0, 3);
-const families = await getExperimentsByCategory(lang);
-const categoryLabel = {
+const experiments = await getExperiments(lang);
+const featured = experiments.filter((e) => e.data.featured && e.data.cover);
+const latest = (await getPosts(lang)).slice(0, 4);
+
+const category = {
   product: ui.catProduct,
   security: ui.catSecurity,
   systems: ui.catSystems,
   graphics: ui.catGraphics,
 };
+const status = { stable: ui.statusStable, wip: ui.statusWip, archived: ui.statusArchived };
+const pad = (n: number) => String(n).padStart(2, '0');
+
+// Mots du bandeau défilant : la stack réelle des projets, sans doublon.
+const stack = [...new Set(experiments.flatMap((e) => e.data.stack))].slice(0, 14);
+const year = new Date().getFullYear();
 ---
 
 <Base lang={lang} alternates={allAlternates()}>
-  <section class="hero">
-    <div class="hero-text">
-      <p class="eyebrow">~/whoami</p>
-      <h1>{SITE.author}</h1>
-      <p class="role">
-        {`${ui.role} `}
-        <span class="accent">→</span>
-        {` ${ui.focus}`}
-      </p>
-      <p class="pitch">{ui.bio}</p>
-      <div class="cta">
-        <a class="btn btn-primary" href="#experiences">
+  <section class="hero wrap">
+    <div class="hero-top label">
+      <span>
+        {ui.heroKicker} · {year}
+      </span>
+      <span>{ui.focus}</span>
+      <span>{SITE.author}</span>
+    </div>
+
+    <h1 class="hero-title">
+      <span class="line">
+        <span>Software</span>
+      </span>
+      <span class="line">
+        <span style="--d: 0.12s">
+          Engineer<sup>(Rails · C · AppSec)</sup>
+        </span>
+      </span>
+    </h1>
+
+    <div class="hero-bottom">
+      <p class="muted" set:html={ui.heroIntro} />
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#work">
           {ui.seeProjects}
+          <span aria-hidden="true">↓</span>
         </a>
         {SITE.links.github && (
           <a class="btn" href={SITE.links.github} rel="me noopener">
-            GitHub
+            GitHub{' '}
+            <span class="arrow" aria-hidden="true">
+              ↗
+            </span>
           </a>
         )}
         {SITE.links.linkedin && (
           <a class="btn" href={SITE.links.linkedin} rel="me noopener">
-            LinkedIn
+            LinkedIn{' '}
+            <span class="arrow" aria-hidden="true">
+              ↗
+            </span>
           </a>
         )}
       </div>
     </div>
-    <HomeTerm lang={lang} />
   </section>
 
-  <section id="experiences" class="section" aria-labelledby="exp-title">
-    <p class="eyebrow">ls experiments/</p>
-    <h2 id="exp-title">{ui.experiments}</h2>
-    {families.map(([category, list]) => (
-      <div class="family">
-        <h3 class="family-title">
-          {categoryLabel[category]}
-          <span class="dim">{list.length}</span>
-        </h3>
-        <div class="grid">
-          {list.map((entry) => (
-            <ExperimentCard entry={entry} lang={lang} />
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      {[0, 1].map(() => (
+        <span>
+          {stack.map((s) => (
+            <>
+              {s}
+              <i>✳</i>
+            </>
           ))}
-        </div>
-      </div>
-    ))}
+        </span>
+      ))}
+    </div>
+  </div>
+
+  <!-- 01 · Projets phares -->
+  <section id="work" class="section wrap" aria-labelledby="work-title">
+    <header class="sec-head" data-reveal>
+      <span class="label">(01)</span>
+      <h2 id="work-title">{ui.selectedWork}</h2>
+      <p>{ui.selectedNote}</p>
+    </header>
+    <div class="features">
+      {featured.map((e, i) => (
+        <article class="feature" data-reveal>
+          <div class="feature-media">
+            <span class="feature-num label">
+              {pad(i + 1)} / {pad(featured.length)}
+            </span>
+            <img
+              src={asset(e.data.cover!.src)}
+              alt={e.data.cover!.alt}
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+          <div class="feature-body">
+            <p class="label">{category[e.data.category]}</p>
+            <h3>
+              <a class="feature-link" href={href(lang, `lab/${slugOf(e)}`)}>
+                {e.data.title}
+              </a>
+            </h3>
+            <p>{e.data.summary}</p>
+            <div class="feature-meta label">
+              {e.data.stack.slice(0, 4).map((s) => (
+                <span>{s}</span>
+              ))}
+            </div>
+            <span class="feature-cta">
+              <span class="circle" aria-hidden="true">
+                →
+              </span>
+              {ui.viewProject}
+            </span>
+          </div>
+        </article>
+      ))}
+    </div>
   </section>
 
-  <section class="section" aria-labelledby="bg-title">
-    <p class="eyebrow">cat about.md</p>
-    <h2 id="bg-title">{ui.background}</h2>
+  <!-- 02 · Index de tous les projets -->
+  <section class="section wrap" aria-labelledby="index-title">
+    <header class="sec-head" data-reveal>
+      <span class="label">(02)</span>
+      <h2 id="index-title">{ui.indexTitle}</h2>
+      <p>{ui.indexNote}</p>
+    </header>
+    <ol class="index" data-index>
+      {experiments.map((e, i) => (
+        <li
+          class="index-row"
+          data-reveal
+          style={`--d: ${Math.min(i, 6) * 0.04}s`}
+          data-preview-img={e.data.cover ? asset(e.data.cover.src) : undefined}
+          data-preview-text={!e.data.cover ? (e.data.teaser ?? '') : undefined}
+        >
+          <span class="label">{pad(i + 1)}</span>
+          <h3 class="index-title">
+            <a href={href(lang, `lab/${slugOf(e)}`)}>{e.data.title}</a>
+            <small>{e.data.summary}</small>
+          </h3>
+          <span class="label hide-sm">{category[e.data.category]}</span>
+          <span class={`badge badge-${e.data.status} hide-sm`}>{status[e.data.status]}</span>
+          <span class="index-arrow" aria-hidden="true">
+            →
+          </span>
+        </li>
+      ))}
+    </ol>
+    <div class="preview" data-preview aria-hidden="true"></div>
+
+    <div class="console" data-reveal>
+      <div>
+        <p class="label">Console</p>
+        <h3>{ui.consoleTitle}</h3>
+        <p set:html={ui.consoleNote} />
+      </div>
+      <HomeTerm lang={lang} />
+    </div>
+  </section>
+
+  <!-- 03 · À propos -->
+  <section class="section wrap" aria-labelledby="about-title">
+    <header class="sec-head" data-reveal>
+      <span class="label">(03)</span>
+      <h2 id="about-title">{ui.aboutTitle}</h2>
+    </header>
+    <p class="statement" data-reveal set:html={ui.statement} />
     <dl class="skills">
-      {PROFILE[lang].map((group) => (
-        <div>
-          <dt>{group.label}</dt>
+      {PROFILE[lang].map((group, i) => (
+        <div data-reveal style={`--d: ${i * 0.08}s`}>
+          <dt class="label">{group.label}</dt>
           {group.items.map((item) => (
             <dd>{item}</dd>
           ))}
@@ -87,12 +200,53 @@ const categoryLabel = {
     </dl>
   </section>
 
-  <section class="section" aria-labelledby="posts-title">
-    <p class="eyebrow">ls blog/</p>
-    <h2 id="posts-title">{ui.latestPosts}</h2>
+  <!-- 04 · Écrits -->
+  <section class="section wrap" aria-labelledby="posts-title">
+    <header class="sec-head" data-reveal>
+      <span class="label">(04)</span>
+      <h2 id="posts-title">{ui.writingTitle}</h2>
+      <p>{ui.writingNote}</p>
+    </header>
     <PostList posts={latest} lang={lang} />
-    <a class="more" href={href(lang, 'blog')}>
-      {ui.allPosts} →
+    <a class="btn more" href={href(lang, 'blog')}>
+      {ui.allPosts}{' '}
+      <span class="arrow" aria-hidden="true">
+        →
+      </span>
     </a>
   </section>
 </Base>
+
+<script>
+  // Aperçu flottant de l'index : image du projet, ou extrait de code s'il n'en a pas.
+  const index = document.querySelector<HTMLElement>('[data-index]');
+  const preview = document.querySelector<HTMLElement>('[data-preview]');
+  if (index && preview && matchMedia('(hover: hover)').matches) {
+    let current: HTMLElement | null = null;
+
+    index.addEventListener('pointermove', (e) => {
+      preview.style.setProperty('--x', `${e.clientX + 24}px`);
+      preview.style.setProperty('--y', `${e.clientY - preview.offsetHeight / 2}px`);
+      const row = (e.target as HTMLElement).closest<HTMLElement>('.index-row');
+      if (row === current) return;
+      current = row;
+      if (!row) return preview.classList.remove('is-on');
+      const { previewImg, previewText } = row.dataset;
+      if (previewImg) {
+        const img = document.createElement('img');
+        img.src = previewImg;
+        img.alt = '';
+        preview.replaceChildren(img);
+      } else {
+        const pre = document.createElement('pre');
+        pre.textContent = previewText || row.querySelector('a')?.textContent || '';
+        preview.replaceChildren(pre);
+      }
+      preview.classList.add('is-on');
+    });
+    index.addEventListener('pointerleave', () => {
+      current = null;
+      preview.classList.remove('is-on');
+    });
+  }
+</script>

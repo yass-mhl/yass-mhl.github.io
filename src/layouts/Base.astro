@@ -2,7 +2,10 @@
 /**
  * Squelette commun : <head> (SEO, OpenGraph pour LinkedIn, hreflang), en-tête, pied de page.
  */
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
 import '../styles/global.css';
+import '../styles/lab.css';
 import { SITE } from '../site.config';
 import { LANGS, asset, href, t, type Lang } from '../lib/i18n';
 import type { Alternates } from '../lib/content';
@@ -27,6 +30,8 @@ const ogPath = og ?? SITE.defaultOg;
 const ogImage = ogPath ? new URL(asset(ogPath), Astro.site).href : undefined;
 const path = Astro.url.pathname;
 const links = Object.entries(SITE.links).filter(([, url]) => url);
+const contactUrl = SITE.links.linkedin || SITE.links.github;
+const year = new Date().getFullYear();
 ---
 
 <!doctype html>
@@ -35,7 +40,7 @@ const links = Object.entries(SITE.links).filter(([, url]) => url);
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#0c0b09" />
+    <meta name="theme-color" content="#0a0a09" />
     <title>{fullTitle}</title>
     <meta name="description" content={desc} />
     <link rel="canonical" href={canonical} />
@@ -61,56 +66,103 @@ const links = Object.entries(SITE.links).filter(([, url]) => url);
     <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
   </head>
   <body>
+    <!-- Active les animations d'apparition seulement si le JS tourne -->
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
     <a class="skip" href="#main">
       {ui.skipToContent}
     </a>
-    <header class="site-header">
+    <header class="site-header" data-header>
       <div class="wrap header-inner">
         <a class="brand" href={href(lang)}>
-          <span class="accent">{SITE.title}</span>
-          <span class="dim">:~$</span>
+          {SITE.author}
+          <span class="label">{ui.role}</span>
         </a>
-        <nav aria-label="Navigation">
-          <a href={`${href(lang)}#experiences`}>{ui.navLab}/</a>
+        <nav class="site-nav" aria-label="Navigation">
+          <a href={`${href(lang)}#work`}>{ui.navWork}</a>
           <a
             href={href(lang, 'blog')}
             aria-current={path.startsWith(href(lang, 'blog')) ? 'page' : undefined}
           >
-            {ui.navBlog}/
+            {ui.navBlog}
           </a>
-          <span class="lang-switch">
-            {LANGS.map((l) =>
-              l === lang ? (
-                <span aria-current="true">{l}</span>
-              ) : (
-                <a href={alternates[l] ?? href(l)} hreflang={l} lang={l} title={t(l).langName}>
-                  {l}
-                </a>
-              ),
-            )}
-          </span>
+          <a href="#contact">{ui.navContact}</a>
         </nav>
+        <span class="lang-switch">
+          {LANGS.map((l) =>
+            l === lang ? (
+              <span aria-current="true">{l}</span>
+            ) : (
+              <a href={alternates[l] ?? href(l)} hreflang={l} lang={l} title={t(l).langName}>
+                {l}
+              </a>
+            ),
+          )}
+        </span>
       </div>
     </header>
 
-    <main id="main" class="wrap">
+    <main id="main">
       <slot />
     </main>
 
-    <footer class="site-footer">
-      <div class="wrap footer-inner">
-        <span>
-          © {new Date().getFullYear()} {SITE.author} · {ui.footerNote}
-        </span>
-        <span class="footer-links">
-          {links.map(([name, url]) => (
-            <a href={url} rel="me noopener">
-              {name}
+    <footer class="site-footer" id="contact">
+      <div class="wrap">
+        <p class="label">{ui.navContact}</p>
+        {contactUrl && (
+          <a class="contact-title" href={contactUrl} rel="me noopener">
+            {ui.contactTitle}
+            <span class="arrow" aria-hidden="true">
+              ↗
+            </span>
+          </a>
+        )}
+        <div class="contact-row">
+          <p>{ui.contactNote}</p>
+          <div class="contact-links">
+            {links.map(([name, url]) => (
+              <a class="btn" href={url} rel="me noopener">
+                {name === 'github' ? 'GitHub' : name === 'linkedin' ? 'LinkedIn' : name}
+                <span class="arrow" aria-hidden="true">
+                  ↗
+                </span>
+              </a>
+            ))}
+            <a class="btn" href={href(lang, 'rss.xml')}>
+              {ui.rss}
             </a>
-          ))}
-          <a href={href(lang, 'rss.xml')}>{ui.rss}</a>
-        </span>
+          </div>
+        </div>
+        <div class="footer-bar label">
+          <span>
+            © {year} {SITE.author}
+          </span>
+          <span>{ui.footerNote}</span>
+          <a href="#main">{ui.backToTop} ↑</a>
+        </div>
       </div>
     </footer>
+
+    <script>
+      // En-tête : liseré une fois la page défilée.
+      const header = document.querySelector<HTMLElement>('[data-header]');
+      const onScroll = () => header?.classList.toggle('is-scrolled', scrollY > 8);
+      addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+
+      // Apparition des blocs marqués data-reveal quand ils entrent à l'écran.
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (!e.isIntersecting) continue;
+            e.target.classList.add('is-in');
+            io.unobserve(e.target);
+          }
+        },
+        { rootMargin: '0px 0px -8% 0px' },
+      );
+      document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
+    </script>
   </body>
 </html>

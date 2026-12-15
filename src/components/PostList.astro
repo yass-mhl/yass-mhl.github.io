@@ -1,5 +1,6 @@
 ---
-import { href, isoDate, t, type Lang } from '../lib/i18n';
+/** Liste d'articles en lignes éditoriales : date, titre, résumé. */
+import { formatDate, href, t, type Lang } from '../lib/i18n';
 import { slugOf, type Post } from '../lib/content';
 
 interface Props {
@@ -13,13 +14,20 @@ const { posts, lang } = Astro.props;
   <p class="dim">{t(lang).noPosts}</p>
 ) : (
   <ul class="post-list">
-    {posts.map((post) => (
-      <li>
-        <time datetime={post.data.date.toISOString()}>{isoDate(post.data.date)}</time>
+    {posts.map((post, i) => (
+      <li data-reveal style={`--d: ${Math.min(i, 5) * 0.05}s`}>
+        <time class="label" datetime={post.data.date.toISOString()}>
+          {formatDate(post.data.date, lang)}
+        </time>
         <div>
-          <a href={href(lang, `blog/${slugOf(post)}`)}>{post.data.title}</a>
+          <h3>
+            <a href={href(lang, `blog/${slugOf(post)}`)}>{post.data.title}</a>
+          </h3>
           <p>{post.data.description}</p>
         </div>
+        <span class="index-arrow" aria-hidden="true">
+          →
+        </span>
       </li>
     ))}
   </ul>

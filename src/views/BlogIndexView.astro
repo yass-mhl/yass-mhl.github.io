@@ -16,11 +16,19 @@ const counts = new Map([...tags].map(([tag, list]) => [tag, list.length]));
 ---
 
 <Base lang={lang} alternates={allAlternates('blog')} title="Blog" description={ui.blogDescription}>
-  <header class="page-head">
-    <p class="eyebrow">~$ cat blog/*.md</p>
-    <h1>Blog</h1>
-    <p class="lede">{ui.blogDescription}</p>
-    {tags.size > 0 && <TagList tags={[...tags.keys()]} counts={counts} lang={lang} />}
-  </header>
-  <PostList posts={posts} lang={lang} />
+  <div class="wrap">
+    <header class="page-head">
+      <p class="label">
+        {ui.writingTitle} · {posts.length}
+      </p>
+      <h1>Blog</h1>
+      <p class="lede">{ui.blogDescription}</p>
+    </header>
+    {tags.size > 0 && (
+      <div style="margin-bottom: 2.5rem">
+        <TagList tags={[...tags.keys()]} counts={counts} lang={lang} />
+      </div>
+    )}
+    <PostList posts={posts} lang={lang} />
+  </div>
 </Base>

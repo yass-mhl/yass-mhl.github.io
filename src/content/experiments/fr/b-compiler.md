@@ -7,7 +7,6 @@ stack: [C, lex, yacc, asm i386]
 demo: wasm
 category: systems
 order: 5
-featured: true
 teaser: |
   main() {
     auto i;
